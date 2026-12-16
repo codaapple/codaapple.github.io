@@ -5,15 +5,19 @@
 
   type Eintrag = { id: number; text: string };
 
-  const vorschlaege = ['Hefe', 'Zimt', 'Katzenfutter', 'Kaffee', 'Tomaten', 'Reis'];
+  let { sprache = 'de' }: { sprache?: 'de' | 'en' } = $props();
+  const t = (de: string, en: string) => (sprache === 'en' ? en : de);
+
+  const vorschlaege = [t('Hefe', 'Yeast'), t('Zimt', 'Cinnamon'), t('Katzenfutter', 'Cat food'), t('Kaffee', 'Coffee'), t('Tomaten', 'Tomatoes'), t('Reis', 'Rice')];
+  const anfang = [{ id: 1, text: t('Haferflocken', 'Oats') }, { id: 2, text: t('Äpfel', 'Apples') }];
   const schritt = 600;
 
   let naechste = 3;
   let online = $state(true);
   let eingabe = $state('');
-  let liste = $state<Eintrag[]>([{ id: 1, text: 'Haferflocken' }, { id: 2, text: 'Äpfel' }]);
+  let liste = $state<Eintrag[]>([...anfang]);
   let wartet = $state<Eintrag[]>([]);
-  let datenbank = $state<Eintrag[]>([{ id: 1, text: 'Haferflocken' }, { id: 2, text: 'Äpfel' }]);
+  let datenbank = $state<Eintrag[]>([...anfang]);
   let schickt = $state(false);
 
   const [raus, rein] = crossfade({ duration: 420, easing: cubicOut, fallback: (n) => fade(n, { duration: 200 }) });
@@ -21,11 +25,14 @@
   const lage = $derived(
     !online
       ? wartet.length === 0
-        ? 'Kein Netz. Trag trotzdem etwas ein.'
-        : `Kein Netz. ${wartet.length === 1 ? 'Ein Eintrag wartet' : `${wartet.length} Einträge warten`} auf dem Handy.`
+        ? t('Kein Netz. Trag trotzdem etwas ein.', 'No signal. Add something anyway.')
+        : t(
+            `Kein Netz. ${wartet.length === 1 ? 'Ein Eintrag wartet' : `${wartet.length} Einträge warten`} auf dem Handy.`,
+            `No signal. ${wartet.length === 1 ? 'One entry is' : `${wartet.length} entries are`} waiting on the phone.`
+          )
       : schickt
-        ? 'Das Netz ist wieder da, die App holt alles nach.'
-        : 'Mit Netz landet jeder Eintrag sofort in der Datenbank.'
+        ? t('Das Netz ist wieder da, die App holt alles nach.', 'The signal is back and the app is catching up.')
+        : t('Mit Netz landet jeder Eintrag sofort in der Datenbank.', 'With a signal, every entry goes straight to the database.')
   );
 
   const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -63,46 +70,46 @@
 </script>
 
 <div class="reihe streifen">
-  <section class="panel" aria-label="Handy">
+  <section class="panel" aria-label={t('Handy', 'Phone')}>
     <div class="in feld">
       <div class="oben">
-        <h3>Handy</h3>
+        <h3>{t('Handy', 'Phone')}</h3>
         <button class="schalter" role="switch" aria-checked={online} onclick={umschalten}>
-          <span class="bahn"><span class="punkt"></span></span>Netz
+          <span class="bahn"><span class="punkt"></span></span>{t('Netz', 'Signal')}
         </button>
       </div>
       <ul>
         {#each liste as e (e.id)}
           <li animate:flip={{ duration: 200 }} in:fade={{ duration: 160 }}>
             {e.text}
-            {#if wartet.some((w) => w.id === e.id)}<span class="status">wartet</span>{/if}
+            {#if wartet.some((w) => w.id === e.id)}<span class="status">{t('wartet', 'waiting')}</span>{/if}
           </li>
         {/each}
       </ul>
       <form onsubmit={eintragen}>
-        <label class="nur-vorlesen" for="demo-eingabe">Für die Einkaufsliste</label>
+        <label class="nur-vorlesen" for="demo-eingabe">{t('Für die Einkaufsliste', 'For the shopping list')}</label>
         <input id="demo-eingabe" bind:value={eingabe} maxlength="18" autocomplete="off" placeholder={vorschlaege[(naechste - 3) % vorschlaege.length]} />
-        <button class="knopf voll" type="submit">Eintragen</button>
+        <button class="knopf voll" type="submit">{t('Eintragen', 'Add')}</button>
       </form>
     </div>
   </section>
 
-  <section class="panel" aria-label="Warteschlange">
+  <section class="panel" aria-label={t('Warteschlange', 'Queue')}>
     <div class="in feld warte" class:aktiv={!online || wartet.length > 0}>
-      <div class="oben"><h3>Warteschlange</h3></div>
+      <div class="oben"><h3>{t('Warteschlange', 'Queue')}</h3></div>
       <ul>
         {#each wartet as e (e.id)}
           <li class="zettel" animate:flip={{ duration: 200 }} in:rein={{ key: e.id }} out:raus={{ key: e.id }}>{e.text}</li>
         {:else}
-          <li class="leer">leer</li>
+          <li class="leer">{t('leer', 'empty')}</li>
         {/each}
       </ul>
     </div>
   </section>
 
-  <section class="panel" aria-label="Datenbank">
+  <section class="panel" aria-label={t('Datenbank', 'Database')}>
     <div class="in feld db">
-      <div class="oben"><h3>Datenbank</h3></div>
+      <div class="oben"><h3>{t('Datenbank', 'Database')}</h3></div>
       <ul>
         {#each datenbank as e (e.id)}
           <li class="zettel" animate:flip={{ duration: 200 }} in:rein={{ key: e.id }} out:raus={{ key: e.id }}>{e.text}</li>

@@ -1,35 +1,57 @@
 ---
 import { Image } from 'astro:assets';
-import { beitraege as ladeBeitraege } from '../../data/blog';
+import { andereSprache, beitraege as ladeBeitraege, platz } from '../../data/blog';
+import { langesDatum, texte, type Sprache } from '../../data/sprache';
 import Seite from '../../layouts/Seite.astro';
-const beitraege = await ladeBeitraege('de');
-const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
+const alle = await ladeBeitraege();
+const meine = alle.filter((b) => b.data.sprache === sprache);
+const serie = meine.filter((b) => platz(b) >= 0).sort((x, y) => platz(x) - platz(y));
+const gruppen = [
+  { titel: t('Die Geschichten hinter köpfchen', 'The stories behind köpfchen'), liste: serie, nummer: true },
+  { titel: t('Weitere Beiträge', 'More posts'), liste: meine.filter((b) => platz(b) < 0), nummer: false },
+].filter((g) => g.liste.length > 0);
 ---
-<Seite titel="Blog" beschreibung="Blog von Zoe Wellershausen über Programmieren lernen, Game Jams und diese Webseite.">
+<Seite titel="Blog" sprache={sprache} beschreibung={t('Blog von Zoe Wellershausen über ihre App köpfchen, Programmieren lernen, Game Jams und diese Webseite.', 'Zoe Wellershausen’s blog about her app köpfchen, learning to code, game jams and this website.')}>
   <div class="rand">
     <h1>Blog</h1>
-    <ul>
-      {beitraege.map((b) => (
-        <li>
-          {b.data.bild && <div class="panel"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" width={480} height={480} /></div></div>}
-          <div>
-            <h2><a href={`/blog/${b.id}/`}>{b.data.titel}</a>{b.data.entwurf && ' (Entwurf)'}</h2>
-            <p>{b.data.kurz}</p>
-            <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum(b.data.datum)}</time>{b.data.uebersetzung && <a href={`/blog/${b.data.uebersetzung}/`} lang="en" hreflang="en">Read in English</a>}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    {gruppen.map((g) => (
+      <section>
+        <h2 class:list={{ himbeer: g.nummer }}>{g.titel}</h2>
+        {g.nummer && <p class="vor">{t('Wie aus einem Kalender eine App mit Katze, Krähen und Schneemännern wurde, der Reihe nach erzählt.', 'How a calendar turned into an app with a cat, crows and snowmen, told from the beginning.')}</p>}
+        <ul>
+          {g.liste.map((b, i) => {
+            const anders = andereSprache(b, alle);
+            return (
+              <li>
+                {b.data.bild && <div class="panel"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" width={480} height={480} /></div></div>}
+                <div>
+                  <h3><a href={`/blog/${b.id}/`}>{g.nummer && `${i + 1}. `}{b.data.titel}</a>{b.data.entwurf && t(' (Entwurf)', ' (draft)')}</h3>
+                  <p>{b.data.kurz}</p>
+                  <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{langesDatum(sprache, b.data.datum)}</time>{anders && <a href={`/blog/${anders.id}/`} lang={anders.data.sprache} hreflang={anders.data.sprache}>{t('Read in English', 'Auf Deutsch lesen')}</a>}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
   </div>
 </Seite>
 <style>
   h1 { font-size: clamp(88px, 14vw, 176px); line-height: 0.86; margin: 8px 0 40px -0.03em; }
-  ul { display: grid; gap: 40px; }
+  section + section { margin-top: 96px; }
+  .himbeer { color: var(--himbeere); }
+  .vor { margin-top: 12px; max-width: 62ch; }
+  ul { display: grid; gap: 40px; margin-top: 32px; }
   li { display: grid; grid-template-columns: 112px 1fr; gap: 20px; align-items: center; }
   .in { aspect-ratio: 1; height: auto; }
-  h2 { font-size: 32px; margin-bottom: 8px; }
-  h2 a { text-decoration-color: transparent; }
-  h2 a:hover { text-decoration-color: var(--himbeere); }
+  h3 { margin-bottom: 8px; font-weight: 900; }
+  h3 a { text-decoration-color: transparent; }
+  h3 a:hover { text-decoration-color: var(--himbeere); }
   .zeit { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 16px; margin-top: 4px; }
-  @media (min-width: 900px) { li { grid-template-columns: 240px 1fr; gap: 40px; } .in { aspect-ratio: 4 / 3; } li :global(.fuellt) { object-position: 50% 25%; } h2 { font-size: 44px; } }
+  @media (min-width: 900px) { li { grid-template-columns: 240px 1fr; gap: 40px; } .in { aspect-ratio: 4 / 3; } li :global(.fuellt) { object-position: 50% 25%; } h3 { font-size: 36px; line-height: 40px; } }
 </style>

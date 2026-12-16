@@ -1,14 +1,24 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  const felder = ['Game Jam', 'Drei Bücher', 'Neues Rezept', 'Tasse töpfern', 'Frei', 'Ins Museum', 'Auf einen Berg', 'Brief schreiben', 'Konzert'];
+  let { sprache = 'de' }: { sprache?: 'de' | 'en' } = $props();
+  const t = (de: string, en: string) => (sprache === 'en' ? en : de);
+
+  const felder = [
+    'Game Jam', t('Drei Bücher', 'Three books'), t('Neues Rezept', 'New recipe'),
+    t('Tasse töpfern', 'Make a mug'), t('Frei', 'Free'), t('Ins Museum', 'Go to a museum'),
+    t('Auf einen Berg', 'Climb a mountain'), t('Brief schreiben', 'Write a letter'), t('Konzert', 'Concert'),
+  ];
   const reihen = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const posen = ['sitzt', 'liegt', 'schlaeft'] as const;
-  const sprueche = ['Miau.', 'Noch eins.', 'Ich habe das genau gesehen.', 'Gibt es dafür Futter?', 'Weiter so, ich schaue zu.'];
+  const sprueche = [
+    t('Miau.', 'Meow.'), t('Noch eins.', 'One more.'), t('Ich habe das genau gesehen.', 'I saw that.'),
+    t('Gibt es dafür Futter?', 'Do I get food for this?'), t('Weiter so, ich schaue zu.', 'Keep going, I’ll watch.'),
+  ];
 
   let an = $state(felder.map((_, i) => i === 4));
   let pose = $state<(typeof posen)[number]>('sitzt');
-  let spruch = $state('Tipp auf ein Feld.');
+  let spruch = $state(t('Tipp auf ein Feld.', 'Tap a square.'));
   let blinzelt = $state(false);
   let nr = 0;
 
@@ -24,12 +34,12 @@
     const vorher = volle(an);
     an[i] = !an[i];
     nr++;
-    spruch = volle(an) > vorher ? 'Bingo!' : an[i] ? sprueche[nr % sprueche.length] : 'Doch nicht?';
+    spruch = volle(an) > vorher ? 'Bingo!' : an[i] ? sprueche[nr % sprueche.length] : t('Doch nicht?', 'Changed your mind?');
     neuePose();
   }
   function streicheln() {
     nr++;
-    spruch = ['Schnurr.', 'Genau da.', 'Ich war gerade beschäftigt.'][nr % 3];
+    spruch = [t('Schnurr.', 'Purr.'), t('Genau da.', 'Right there.'), t('Ich war gerade beschäftigt.', 'I was busy just now.')][nr % 3];
     neuePose();
   }
 
@@ -55,13 +65,13 @@
 {/snippet}
 
 <div class="spiel">
-  <div class="brett" role="group" aria-label="Bingo-Felder">
+  <div class="brett" role="group" aria-label={t('Bingo-Felder', 'Bingo squares')}>
     {#each felder as f, i}
       <button type="button" aria-pressed={an[i]} disabled={i === 4} onclick={() => tippen(i)}>{f}</button>
     {/each}
   </div>
   <div class="unten">
-    <button class="katze" type="button" onclick={streicheln} aria-label="Katze streicheln">
+    <button class="katze" type="button" onclick={streicheln} aria-label={t('Katze streicheln', 'Pet the cat')}>
       <svg viewBox="0 0 180 130" stroke="#21100f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
         {#if pose === 'sitzt'}
           <path d="M122 112 C160 112 164 78 146 72 C138 70 136 80 142 84 C146 92 138 100 118 98 Z" fill="#fff" />

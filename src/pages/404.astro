@@ -3,10 +3,11 @@ import { Image } from 'astro:assets';
 import Seite from '../layouts/Seite.astro';
 import bild from '../assets/zoe/coding.webp';
 ---
-<Seite titel="Seite nicht gefunden" beschreibung="Diese Seite gibt es nicht.">
+<Seite titel="Seite nicht gefunden" beschreibung="Diese Seite gibt es nicht." gegenstueck={false}>
   <div class="rand">
     <h1>Diese Seite gibt es nicht</h1>
     <div class="panel"><div class="in"><Image src={bild} alt="Comiczeichnung: Zoe rauft sich vor dem Laptop die Haare" class="fuellt" loading="eager" /></div></div>
+    <p lang="en">This page doesn’t exist. Here’s the way back to the <a href="/en/">English home page</a> and the <a href="/en/blog/">English blog</a>.</p>
     <p>Vielleicht ist die Adresse vertippt oder die Seite ist umgezogen.</p>
     <p class="knoepfe"><a class="knopf voll" href="/">Zur Startseite</a><a class="knopf" href="/blog/">Zum Blog</a></p>
   </div>

@@ -2,6 +2,9 @@
   import { onMount } from 'svelte';
   import { geknickteSumme, klasse, verlauf } from '../data/lineal';
 
+  let { sprache = 'de' }: { sprache?: 'de' | 'en' } = $props();
+  const wort = (de: string, en: string) => (sprache === 'en' ? en : de);
+
   type V = [number, number, number]; // homogen: (1, x, y) ist ein Punkt, (0, dx, dy) ein Fernpunkt
   type M = [V, V, V];
   type Art = 'papier' | 'horizont' | 'knick';
@@ -13,7 +16,9 @@
   const horizont: M = [[O[0], q1 * G[0], q2 * Vp[0]], [O[1], q1 * G[1], q2 * Vp[1]], [1, q1, q2]];
   const knick: M = [[450, 76, 0], [262, 0, -66], [1, 0, 0]];
 
-  const arten: [Art, string][] = [['papier', 'Kästchenpapier'], ['horizont', 'Horizont'], ['knick', 'Knick']];
+  const arten: [Art, string][] = [
+    ['papier', wort('Kästchenpapier', 'Graph paper')], ['horizont', wort('Horizont', 'Horizon')], ['knick', wort('Knick', 'Bend')],
+  ];
 
   let art = $state<Art>('papier');
   let a = $state(2);
@@ -42,7 +47,7 @@
 
   const zahl = (n: number) => {
     const r = Math.round(n * 100) / 100;
-    return String(Object.is(r, -0) ? 0 : r).replace('.', ',').replace('-', '−');
+    return String(Object.is(r, -0) ? 0 : r).replace('.', wort(',', '.')).replace('-', '−');
   };
   const inKlammern = (n: number) => (n < 0 ? `(${zahl(n)})` : zahl(n));
 
@@ -137,8 +142,8 @@
 
   const text = $derived(
     gleich
-      ? `${zahl(a)} + ${inKlammern(b)} = ${zahl(summe1)} und ${zahl(b)} + ${inKlammern(a)} = ${zahl(summe2)}. Beide Zeichnungen treffen sich.`
-      : `${zahl(a)} + ${inKlammern(b)} = ${zahl(summe1)}, aber ${zahl(b)} + ${inKlammern(a)} = ${zahl(summe2)}. Hier darf man nicht tauschen.`
+      ? `${zahl(a)} + ${inKlammern(b)} = ${zahl(summe1)} ${wort('und', 'and')} ${zahl(b)} + ${inKlammern(a)} = ${zahl(summe2)}. ${wort('Beide Zeichnungen treffen sich.', 'Both drawings meet.')}`
+      : `${zahl(a)} + ${inKlammern(b)} = ${zahl(summe1)}, ${wort('aber', 'but')} ${zahl(b)} + ${inKlammern(a)} = ${zahl(summe2)}. ${wort('Hier darf man nicht tauschen.', 'You can’t swap them here.')}`
   );
 
   const punkteOben = $derived(t > 0.97 ? [[0, -a, c], [0, -b, c], [0, 0, 1], [0, 1, 0]].map((p) => bild(p as V)) : []);
@@ -148,25 +153,25 @@
 
 <div class="wahl">
   <fieldset>
-    <legend>Zeichenfläche</legend>
+    <legend>{wort('Zeichenfläche', 'Drawing surface')}</legend>
     {#each arten as [k, n]}
       <label><input type="radio" name="flaeche" value={k} checked={art === k} onchange={() => wechseln(k)} /><span>{n}</span></label>
     {/each}
   </fieldset>
-  <label class="regler a"><b>a = {zahl(a)}</b><input type="range" min={unten} max={oben} step="0.5" bind:value={a} aria-label="Zahl a" /></label>
-  <label class="regler b"><b>b = {zahl(b)}</b><input type="range" min={unten} max={oben} step="0.5" bind:value={b} aria-label="Zahl b" /></label>
-  <button class="knopf" type="button" onclick={zeichnen}>Nochmal zeichnen</button>
+  <label class="regler a"><b>a = {zahl(a)}</b><input type="range" min={unten} max={oben} step="0.5" bind:value={a} aria-label={wort('Zahl a', 'Number a')} /></label>
+  <label class="regler b"><b>b = {zahl(b)}</b><input type="range" min={unten} max={oben} step="0.5" bind:value={b} aria-label={wort('Zahl b', 'Number b')} /></label>
+  <button class="knopf" type="button" onclick={zeichnen}>{wort('Nochmal zeichnen', 'Draw it again')}</button>
 </div>
 
 <div class="blatt">
-  <svg viewBox="0 0 900 500" role="img" aria-label={`Lineal-Konstruktion. ${text}`}>
+  <svg viewBox="0 0 900 500" role="img" aria-label={`${wort('Lineal-Konstruktion.', 'Ruler construction.')} ${text}`}>
     {#if art !== 'horizont'}
       <g class="gitter" opacity={1 - t}>
         {#each striche as x}<path d="M{bild(P(x, 0))[0]} 0 V500" />{/each}
         {#each [-2, -1, 1, 2, 3] as y}<path d="M0 {bild(P(0, y))[1]} H900" />{/each}
       </g>
     {/if}
-    {#if t > 0}<path class="achse" opacity={t} d="M0 70 H900" /><text class="klein" opacity={t} x="16" y="54">Horizont</text>{/if}
+    {#if t > 0}<path class="achse" opacity={t} d="M0 70 H900" /><text class="klein" opacity={t} x="16" y="54">{wort('Horizont', 'Horizon')}</text>{/if}
 
     <g class="fest">
       {#each [[P(-6, 0), 0], [P(-6, c), c]] as [, y]}

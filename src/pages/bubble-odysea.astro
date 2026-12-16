@@ -1,63 +1,77 @@
 ---
 import { Image } from 'astro:assets';
 import Seite from '../layouts/Seite.astro';
+import { texte, type Sprache } from '../data/sprache';
 import level from '../assets/bubble-odysea/level-1.webp';
 import schild from '../assets/bubble-odysea/ortsschild.webp';
 import hai from '../assets/bubble-odysea/hai-ausschnitt.webp';
 import tuete from '../assets/bubble-odysea/muelltuete.webp';
 import fehler from '../assets/bubble-odysea/shader-fehler.webp';
 
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
+
 const team = ['MrMinimal', 'Kelteseth', 'KiraCodez', 'JoeyGartain', 'TobyMoby'];
 ---
-<Seite titel="Bubble Odysea" beschreibung="Bubble Odysea ist ein Handyspiel vom Global Game Jam 2025, gebaut mit Godot. Zoe Wellershausen hat Hauptmenü, Abspann, Icon und Export gemacht.">
+<Seite titel="Bubble Odysea" sprache={sprache} beschreibung={t(
+  'Bubble Odysea ist ein Handyspiel vom Global Game Jam 2025, gebaut mit Godot. Zoe Wellershausen hat Hauptmenü, Abspann, Icon und Export gemacht.',
+  'Bubble Odysea is a mobile game from the Global Game Jam 2025, made with Godot. Zoe Wellershausen made the main menu, the credits, the icon and the builds.'
+)}>
   <article class="rand">
     <h1>Bubble Odysea</h1>
     <div class="reihe kopfbild">
-      <div class="panel"><div class="in"><Image src={schild} alt="Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard" class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" /></div></div>
+      <div class="panel"><div class="in"><Image src={schild} alt={t('Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard', 'The blue Bubble Buddy next to a sunken yellow town sign that reads Sturagard')} class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" /></div></div>
       <div class="panel"><div class="in wort">
-        <p class="gross">Eine Luftblase will aus der Tiefsee nach oben. Wer das Handy neigt, rollt sie durchs Labyrinth.</p>
-        <div class="knoepfe"><a class="knopf" href="https://codaapple.itch.io/bubble-odysea">Im Browser spielen</a></div>
+        <p class="gross">{t('Eine Luftblase will aus der Tiefsee nach oben. Wer das Handy neigt, rollt sie durchs Labyrinth.', 'An air bubble wants to rise from the deep sea. Tilt your phone to roll it through the maze.')}</p>
+        <div class="knoepfe"><a class="knopf" href="https://codaapple.itch.io/bubble-odysea">{t('Im Browser spielen', 'Play in the browser')}</a></div>
       </div></div>
     </div>
 
     <div class="abschnitt zwei">
       <section>
-        <h2>Das Spiel</h2>
-        <p>Das Thema beim Global Game Jam 2025 war „Bubbles“. An Seesternen und Nägeln schrumpft die Blase, nach drei Treffern ist Schluss. Unterwegs taucht immer mehr Müll auf und erzählt, was oben passiert ist.</p>
-        <p>Gebaut haben wir es an einem Wochenende mit der Godot Engine. Es ist ein Prototyp geblieben: Der Start dauert etwas, und in Level 1 fehlen manchmal Texturen.</p>
+        <h2>{t('Das Spiel', 'The game')}</h2>
+        <p>{t(
+          'Das Thema beim Global Game Jam 2025 war „Bubbles“. An Seesternen und Nägeln schrumpft die Blase, nach drei Treffern ist Schluss. Unterwegs taucht immer mehr Müll auf und erzählt, was oben passiert ist.',
+          'The theme of the Global Game Jam 2025 was “bubbles”. Starfish and nails make the bubble shrink, and after three hits it’s over. Along the way more and more trash shows up and tells you what has happened above.'
+        )}</p>
+        <p>{t(
+          'Gebaut haben wir es an einem Wochenende mit der Godot Engine. Es ist ein Prototyp geblieben: Der Start dauert etwas, und in Level 1 fehlen manchmal Texturen.',
+          'We built it in one weekend with the Godot engine. It has stayed a prototype: it takes a moment to load, and level 1 is sometimes missing textures.'
+        )}</p>
       </section>
       <section>
-        <h2>Mein Teil</h2>
+        <h2>{t('Mein Teil', 'My part')}</h2>
         <ul class="punkte">
-          <li>Hauptmenü und Endbildschirm</li>
-          <li>scrollender Abspann, auf Basis eines freien Godot-Plugins</li>
-          <li>App-Icon</li>
-          <li>Export für Web und Handy</li>
-          <li>Musik in den Levels eingebunden</li>
-          <li>Jam-Seite und Blog</li>
+          <li>{t('Hauptmenü und Endbildschirm', 'main menu and end screen')}</li>
+          <li>{t('scrollender Abspann, auf Basis eines freien Godot-Plugins', 'scrolling credits, based on a free Godot plugin')}</li>
+          <li>{t('App-Icon', 'app icon')}</li>
+          <li>{t('Export für Web und Handy', 'builds for web and mobile')}</li>
+          <li>{t('Musik in den Levels eingebunden', 'music added to the levels')}</li>
+          <li>{t('Jam-Seite und Blog', 'jam page and blog')}</li>
         </ul>
-        <p>Es war mein erster Game Jam. <a href="/blog/ggj-2025-de/">Das Tagebuch dazu steht im Blog.</a></p>
+        <p>{t('Es war mein erster Game Jam.', 'It was my first game jam.')} <a href={t('/blog/ggj-2025-de/', '/blog/ggj-2025-en/')}>{t('Das Tagebuch dazu steht im Blog.', 'You can read the diary on the blog.')}</a></p>
       </section>
     </div>
 
     <div class="abschnitt">
       <div class="video panel"><div class="in">
-        <button class="laden" type="button" data-video="https://player.vimeo.com/video/1050489003?h=8c4a4a838d&dnt=1&autoplay=1">
+        <button class="laden" type="button" data-titel={t('Gameplay von Bubble Odysea', 'Bubble Odysea gameplay')} data-video="https://player.vimeo.com/video/1050489003?h=8c4a4a838d&dnt=1&autoplay=1">
           <Image src={hai} alt="" class="fuellt" widths={[600, 900]} sizes="(min-width: 1200px) 1200px, 100vw" />
-          <span class="kasten">Gameplay-Video abspielen (lädt von Vimeo)</span>
+          <span class="kasten">{t('Gameplay-Video abspielen (lädt von Vimeo)', 'Play the gameplay video (loads from Vimeo)')}</span>
         </button>
       </div></div>
     </div>
 
     <ul class="abschnitt bilder">
-      <li><figure><Image src={level} alt="Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad" width={720} height={450} fit="cover" position="left bottom" /><figcaption>Auf dem Deck eines gesunkenen Schiffs.</figcaption></figure></li>
-      <li><figure><Image src={fehler} alt="Das Level in grellem Blau, Rot und Schwarz" width={720} height={450} fit="cover" /><figcaption>So sah es aus, als der Shader nicht wollte.</figcaption></figure></li>
-      <li><figure><Image src={tuete} alt="Eine treibende Mülltüte mit dem Godot-Logo" width={720} height={450} fit="cover" /><figcaption>Müll mit Logo: eine Tüte aus der Godot Engine.</figcaption></figure></li>
+      <li><figure><Image src={level} alt={t('Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad', 'Bubble Buddy rolls across the deck of a sunken ship with a steering wheel')} width={720} height={450} fit="cover" position="left bottom" /><figcaption>{t('Auf dem Deck eines gesunkenen Schiffs.', 'On the deck of a sunken ship.')}</figcaption></figure></li>
+      <li><figure><Image src={fehler} alt={t('Das Level in grellem Blau, Rot und Schwarz', 'The level in glaring blue, red and black')} width={720} height={450} fit="cover" /><figcaption>{t('So sah es aus, als der Shader nicht wollte.', 'This is what it looked like when the shader refused to work.')}</figcaption></figure></li>
+      <li><figure><Image src={tuete} alt={t('Eine treibende Mülltüte mit dem Godot-Logo', 'A drifting trash bag with the Godot logo')} width={720} height={450} fit="cover" /><figcaption>{t('Müll mit Logo: eine Tüte aus der Godot Engine.', 'Trash with a logo: a bag from the Godot engine.')}</figcaption></figure></li>
     </ul>
 
     <section class="abschnitt team">
       <h2>Team</h2>
-      <p>Programmiert, modelliert und komponiert haben {team.map((t, i) => (<><a href={`https://github.com/${t}`}>{t}</a>{i < team.length - 2 ? ', ' : i === team.length - 2 ? ' und ' : ''}</>))}, zusammen mit mir. Der Code liegt <a href="https://github.com/MrMinimal/ggj-2025">auf GitHub</a>, der offizielle Eintrag <a href="https://globalgamejam.org/games/2025/bubble-odysea-5">beim Global Game Jam</a>.</p>
+      <p>{t('Programmiert, modelliert und komponiert haben', 'Coding, modeling and music were done by')} {team.map((name, i) => (<><a href={`https://github.com/${name}`}>{name}</a>{i < team.length - 2 ? ', ' : i === team.length - 2 ? t(' und ', ' and ') : ''}</>))}{t(', zusammen mit mir. Der Code liegt', ', together with me. The code is')} <a href="https://github.com/MrMinimal/ggj-2025">{t('auf GitHub', 'on GitHub')}</a>{t(', der offizielle Eintrag', ', and the official entry is on the')} <a href="https://globalgamejam.org/games/2025/bubble-odysea-5">{t('beim Global Game Jam', 'Global Game Jam site')}</a>.</p>
     </section>
   </article>
 </Seite>
@@ -66,7 +80,7 @@ const team = ['MrMinimal', 'Kelteseth', 'KiraCodez', 'JoeyGartain', 'TobyMoby'];
     const knopf = e.currentTarget as HTMLButtonElement;
     const rahmen = document.createElement('iframe');
     rahmen.src = knopf.dataset.video!;
-    rahmen.title = 'Gameplay von Bubble Odysea';
+    rahmen.title = knopf.dataset.titel!;
     rahmen.allow = 'autoplay; fullscreen; picture-in-picture';
     rahmen.allowFullscreen = true;
     rahmen.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';

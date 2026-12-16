@@ -4,31 +4,41 @@ import Seite from '../layouts/Seite.astro';
 import OfflineDemo from '../components/OfflineDemo.svelte';
 import { profil, werdegang, werkzeuge } from '../data/profil';
 import { beitraege as ladeBeitraege } from '../data/blog';
+import { adresse, langesDatum, texte, type Sprache } from '../data/sprache';
 import ich from '../assets/zoe/serious.webp';
 import level from '../assets/bubble-odysea/level-1-ausschnitt.webp';
 import schild from '../assets/bubble-odysea/ortsschild.webp';
 
-const beitraege = (await ladeBeitraege('de')).slice(0, 3);
-const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
+const a = adresse(sprache);
+const beitraege = (await ladeBeitraege(sprache)).slice(0, 3);
 ---
-<Seite start beschreibung="Zoe Wellershausen studiert Informatik in München und baut Apps und Spiele, zum Beispiel die Alltags-App köpfchen und das Game-Jam-Spiel Bubble Odysea.">
+<Seite start sprache={sprache} beschreibung={t(
+  'Zoe Wellershausen studiert Informatik in München und baut Apps und Spiele, zum Beispiel die Alltags-App köpfchen und das Game-Jam-Spiel Bubble Odysea.',
+  'Zoe Wellershausen studies computer science in Munich and builds apps and games, such as the everyday app köpfchen and the game jam game Bubble Odysea.'
+)}>
   <div class="rand">
     <h1>Zoe Wellershausen</h1>
     <div class="reihe titelbild">
       <div class="panel bild"><div class="in">
-        <Image src={ich} alt="Comiczeichnung: Zoe sitzt am Schreibtisch und programmiert am Laptop" class="fuellt" widths={[480, 800, 1024]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" fetchpriority="high" />
+        <Image src={ich} alt={t('Comiczeichnung: Zoe sitzt am Schreibtisch und programmiert am Laptop', 'Comic drawing: Zoe sits at her desk, coding on a laptop')} class="fuellt" widths={[480, 800, 1024]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" fetchpriority="high" />
         <div class="blase">
-          <button type="button" id="witz" aria-expanded="false" aria-controls="pointe">Was ist der Lieblings&shy;datentyp eines Gespensts?</button>
-          <p id="pointe" hidden>Der Boo-lean.</p>
+          <button type="button" id="witz" aria-expanded="false" aria-controls="pointe">{t('Was ist der Lieblings\u00ADdatentyp eines Gespensts?', 'What’s a ghost’s favorite data type?')}</button>
+          <p id="pointe" hidden>{t('Der Boo-lean.', 'The boo-lean.')}</p>
         </div>
-        {profil.zurzeit && <p class="kasten unten">{profil.zurzeitLink ? <a href={profil.zurzeitLink}>{profil.zurzeit}</a> : profil.zurzeit}</p>}
+        {profil.zurzeit[sprache] && <p class="kasten unten">{profil.zurzeitLink ? <a href={a(profil.zurzeitLink)}>{profil.zurzeit[sprache]}</a> : profil.zurzeit[sprache]}</p>}
       </div></div>
       <div class="panel"><div class="in wort">
-        <p class="satz">Ich baue Apps und Spiele und studiere Informatik an der Universität der Bundeswehr München.</p>
-        <p>Programmieren habe ich erst im Studium gelernt, mit 23 und ausgerechnet mit Scala. Seitdem probiere ich viel aus. Gerade wächst köpfchen, eine Alltags-App, die ich selbst benutze.</p>
+        <p class="satz">{t('Ich baue Apps und Spiele und studiere Informatik an der Universität der Bundeswehr München.', 'I build apps and games and study computer science at the University of the Bundeswehr Munich.')}</p>
+        <p>{t(
+          'Programmieren habe ich erst im Studium gelernt, mit 23 und ausgerechnet mit Scala. Seitdem probiere ich viel aus. Gerade wächst köpfchen, eine Alltags-App, die ich selbst benutze.',
+          'I only learned to code at university, at 23 and with Scala of all languages. I’ve been trying things out ever since. Right now köpfchen is growing, an everyday app that I use myself.'
+        )}</p>
         <div class="knoepfe">
-          <a class="knopf voll" href="#projekte">Projekte ansehen</a>
-          <a class="knopf" href={`mailto:${profil.mail}`}>Mail schreiben</a>
+          <a class="knopf voll" href="#projekte">{t('Projekte ansehen', 'See my projects')}</a>
+          <a class="knopf" href={`mailto:${profil.mail}`}>{t('Mail schreiben', 'Send me an email')}</a>
         </div>
       </div></div>
     </div>
@@ -38,38 +48,47 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
     <div class="vorspann">
       <h2 class="himbeer">köpfchen</h2>
       <div>
-        <p>Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe: Kalender, Rezepte, Lernplan, Bücherregal und ein Bingo mit Katze. Sie hat drei Stile und 24 belebte Hintergründe, und sie funktioniert auch im Funkloch. Zum Ausprobieren: Netz ausschalten, etwas eintragen, Netz wieder einschalten.</p>
-        <p class="mehr"><a href="/koepfchen/">Die ganze Geschichte von köpfchen</a></p>
+        <p>{t(
+          'Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe: Kalender, Rezepte, Lernplan, Bücherregal und ein Bingo mit Katze. Sie hat drei Stile und 24 belebte Hintergründe, und sie funktioniert auch im Funkloch. Zum Ausprobieren: Netz ausschalten, etwas eintragen, Netz wieder einschalten.',
+          'My whole everyday life in one app that I dreamed up myself: calendar, recipes, study plan, bookshelf and a bingo board with a cat. It has three styles and 24 animated backgrounds, and it keeps working without a signal. Try it: switch off the network, add something, switch the network back on.'
+        )}</p>
+        <p class="mehr"><a href={a('/koepfchen/')}>{t('Die ganze Geschichte von köpfchen', 'The whole story of köpfchen')}</a></p>
       </div>
     </div>
-    <OfflineDemo client:visible />
-    <p class="leise fuss">Vereinfachter Nachbau. Die Demo läuft nur in diesem Browserfenster und speichert nichts.</p>
+    <OfflineDemo client:visible {sprache} />
+    <p class="leise fuss">{t('Vereinfachter Nachbau. Die Demo läuft nur in diesem Browserfenster und speichert nichts.', 'A simplified replica. The demo only runs in this browser window and stores nothing.')}</p>
   </section>
 
   <section class="rand abschnitt">
     <div class="vorspann">
       <h2 class="meer">Bubble Odysea</h2>
       <div>
-        <p>Ein Handyspiel vom Global Game Jam 2025: Eine Luftblase will aus der Tiefsee nach oben, gesteuert wird durch Neigen. Wir waren zu sechst und hatten ein Wochenende. Von mir sind Hauptmenü, Abspann, Icon und der Export für Web und Handy.</p>
-        <p class="mehr"><a href="/bubble-odysea/">Mehr zum Spiel</a></p>
+        <p>{t(
+          'Ein Handyspiel vom Global Game Jam 2025: Eine Luftblase will aus der Tiefsee nach oben, gesteuert wird durch Neigen. Wir waren zu sechst und hatten ein Wochenende. Von mir sind Hauptmenü, Abspann, Icon und der Export für Web und Handy.',
+          'A mobile game from the Global Game Jam 2025: an air bubble wants to rise from the deep sea, and you steer it by tilting your phone. There were six of us and we had one weekend. I made the main menu, the credits, the icon and the builds for web and mobile.'
+        )}</p>
+        <p class="mehr"><a href={a('/bubble-odysea/')}>{t('Mehr zum Spiel', 'More about the game')}</a></p>
       </div>
     </div>
     <div class="reihe spiel">
-      <div class="panel"><div class="in"><Image src={schild} alt="Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard" class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 740px, 100vw" /></div></div>
-      <div class="panel links"><div class="in"><Image src={level} alt="Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad" class="fuellt" widths={[500]} sizes="(min-width: 900px) 500px, 100vw" /></div></div>
+      <div class="panel"><div class="in"><Image src={schild} alt={t('Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard', 'The blue Bubble Buddy next to a sunken yellow town sign that reads Sturagard')} class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 740px, 100vw" /></div></div>
+      <div class="panel links"><div class="in"><Image src={level} alt={t('Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad', 'Bubble Buddy rolls across the deck of a sunken ship with a steering wheel')} class="fuellt" widths={[500]} sizes="(min-width: 900px) 500px, 100vw" /></div></div>
     </div>
-    <p class="kasten jam">Thema des Jams: Bubbles</p>
+    <p class="kasten jam">{t('Thema des Jams: Bubbles', 'Theme of the jam: bubbles')}</p>
   </section>
 
   <section class="rand abschnitt">
     <div class="reihe arbeit">
       <div class="panel"><div class="in wort">
-        <h2>Warum ist <span class="formel">a + b = b + a?</span></h2>
-        <p>Darum geht es in meiner Bachelorarbeit. Addiert wird mit dem Lineal, und die Antwort steckt in einer Figur aus sechs Punkten. Auf der Seite dazu kann man selbst zeichnen.</p>
-        <p><a class="knopf" href="/bachelorarbeit/">Zur Bachelorarbeit</a></p>
+        <h2>{t('Warum ist', 'Why is')} <span class="formel">a + b = b + a?</span></h2>
+        <p>{t(
+          'Darum geht es in meiner Bachelorarbeit. Addiert wird mit dem Lineal, und die Antwort steckt in einer Figur aus sechs Punkten. Auf der Seite dazu kann man selbst zeichnen.',
+          'That’s what my bachelor’s thesis is about. You add with a ruler, and the answer is hidden in a figure made of six points. On the thesis page you can draw it yourself.'
+        )}</p>
+        <p><a class="knopf" href={a('/bachelorarbeit/')}>{t('Zur Bachelorarbeit', 'Go to the thesis')}</a></p>
       </div></div>
       <div class="panel"><div class="in">
-        <svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Zeichnung: 2 + 1 in Blau und 1 + 2 in Pink enden beide im Punkt 3">
+        <svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t('Zeichnung: 2 + 1 in Blau und 1 + 2 in Pink enden beide im Punkt 3', 'Drawing: 2 + 1 in blue and 1 + 2 in pink both end at the point 3')}>
           <path class="gitter" d="M60 0 V400 M180 0 V400 M300 0 V400 M420 0 V400 M540 0 V400 M0 60 H620 M0 180 H620" />
           <path d="M0 300 H620 M180 400 V0" /><path d="M0 60 H620" stroke-dasharray="2 10" />
           <g stroke="#2b57c9"><path stroke-dasharray="12 10" d="M150 30 L450 330 M300 340 V0" /><path stroke-width="8" d="M260 20 L570 330" /></g>
@@ -83,27 +102,27 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
 
   <div class="rand abschnitt zwei">
     <section id="werdegang">
-      <h2>Werdegang</h2>
+      <h2>{t('Werdegang', 'Background')}</h2>
       <ul class="stationen">
         {werdegang.map((s) => (
           <li>
-            <h3>{s.was}</h3>
-            <p class="leise">{s.link ? <a href={s.link}>{s.wo}</a> : s.wo}{s.zeitraum && `, ${s.zeitraum}`}</p>
-            <p>{s.text}</p>
+            <h3>{s.was[sprache]}</h3>
+            <p class="leise">{s.link ? <a href={s.link}>{s.wo[sprache]}</a> : s.wo[sprache]}{s.zeitraum && `, ${s.zeitraum[sprache]}`}</p>
+            <p>{s.text[sprache]}</p>
           </li>
         ))}
       </ul>
     </section>
     <section id="werkzeuge">
-      <h2>Womit ich arbeite</h2>
+      <h2>{t('Womit ich arbeite', 'What I work with')}</h2>
       <dl>
-        {werkzeuge.map((w) => (<div><dt>{w.was}</dt><dd class="leise">{w.wofuer}</dd></div>))}
+        {werkzeuge.map((w) => (<div><dt>{w.was}</dt><dd class="leise">{w.wofuer[sprache]}</dd></div>))}
       </dl>
     </section>
   </div>
 
   <section class="rand abschnitt">
-    <div class="blogkopf"><h2>Aus dem Blog</h2><a href="/blog/">Alle Beiträge</a></div>
+    <div class="blogkopf"><h2>{t('Aus dem Blog', 'From the blog')}</h2><a href={a('/blog/')}>{t('Alle Beiträge', 'All posts')}</a></div>
     <ul class="beitraege">
       {beitraege.map((b) => (
         <li>
@@ -112,7 +131,7 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
             <h3>{b.data.titel}</h3>
           </a>
           <p>{b.data.kurz}</p>
-          <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum(b.data.datum)}</time></p>
+          <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{langesDatum(sprache, b.data.datum)}</time></p>
         </li>
       ))}
     </ul>

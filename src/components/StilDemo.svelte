@@ -5,26 +5,29 @@
   import '@fontsource-variable/manrope';
   import Welt from './Welt.svelte';
 
-  const stile = [['klassisch', 'Klassisch'], ['notizbuch', 'Notizbuch'], ['nachtglas', 'Nachtglas']];
-  const welten = [['fruehling', 'Frühling'], ['sommer', 'Sommer'], ['winter', 'Winter'], ['nacht', 'Nachthimmel']];
+  let { sprache = 'de' }: { sprache?: 'de' | 'en' } = $props();
+  const t = (de: string, en: string) => (sprache === 'en' ? en : de);
+
+  const stile = [['klassisch', t('Klassisch', 'Classic')], ['notizbuch', t('Notizbuch', 'Notebook')], ['nachtglas', t('Nachtglas', 'Night Glass')]];
+  const welten = [['fruehling', t('Frühling', 'Spring')], ['sommer', t('Sommer', 'Summer')], ['winter', 'Winter'], ['nacht', t('Nachthimmel', 'Night sky')]];
 
   let stil = $state('notizbuch');
   let welt = $state('sommer');
   let todos = $state([
-    { t: 'Ton für die Teekanne kaufen', ok: true },
-    { t: 'Kapitel 3 korrigieren', ok: false },
-    { t: 'Bücher zurückbringen', ok: false },
+    { t: t('Ton für die Teekanne kaufen', 'Buy clay for the teapot'), ok: true },
+    { t: t('Kapitel 3 korrigieren', 'Revise chapter 3'), ok: false },
+    { t: t('Bücher zurückbringen', 'Return the books'), ok: false },
   ]);
-  const fertig = $derived(todos.filter((t) => t.ok).length);
+  const fertig = $derived(todos.filter((todo) => todo.ok).length);
 </script>
 
 <div class="wahl">
   <fieldset>
-    <legend>Stil</legend>
+    <legend>{t('Stil', 'Style')}</legend>
     {#each stile as [k, n]}<label><input type="radio" name="stil" value={k} bind:group={stil} /><span>{n}</span></label>{/each}
   </fieldset>
   <fieldset>
-    <legend>Farbwelt</legend>
+    <legend>{t('Farbwelt', 'Colors')}</legend>
     {#each welten as [k, n]}<label><input type="radio" name="welt" value={k} bind:group={welt} /><span>{n}</span></label>{/each}
   </fieldset>
 </div>
@@ -32,29 +35,29 @@
 <div class="buehne {stil} {welt}">
   {#key stil + welt}<Welt {stil} {welt} />{/key}
   <div class="app">
-    <p class="datum">Guten Morgen, Zoe</p>
+    <p class="datum">{t('Guten Morgen, Zoe', 'Good morning, Zoe')}</p>
     <div class="karten">
       <section>
-        <h3>Heute</h3>
+        <h3>{t('Heute', 'Today')}</h3>
         <ul>
-          <li><span class="zeit">10:00</span>Vorlesung</li>
-          <li><span class="zeit">14:30</span>Keramikstudio</li>
-          <li><span class="zeit">19:00</span>Filmabend</li>
+          <li><span class="zeit">10:00</span>{t('Vorlesung', 'Lecture')}</li>
+          <li><span class="zeit">14:30</span>{t('Keramikstudio', 'Pottery studio')}</li>
+          <li><span class="zeit">19:00</span>{t('Filmabend', 'Movie night')}</li>
         </ul>
       </section>
       <section>
-        <h3>To-dos <span class="zahl">{fertig} von {todos.length}</span></h3>
+        <h3>To-dos <span class="zahl">{fertig} {t('von', 'of')} {todos.length}</span></h3>
         <ul>
-          {#each todos as t}<li><label class="todo"><input type="checkbox" bind:checked={t.ok} /><span>{t.t}</span></label></li>{/each}
+          {#each todos as todo}<li><label class="todo"><input type="checkbox" bind:checked={todo.ok} /><span>{todo.t}</span></label></li>{/each}
         </ul>
       </section>
       <section>
-        <h3>Abendessen</h3>
-        <p>Ofenkürbis mit Feta</p>
+        <h3>{t('Abendessen', 'Dinner')}</h3>
+        <p>{t('Ofenkürbis mit Feta', 'Roasted squash with feta')}</p>
       </section>
       <section>
-        <h3>Liest gerade</h3>
-        <p>Kapitel 12 von 31</p>
+        <h3>{t('Liest gerade', 'Currently reading')}</h3>
+        <p>{t('Kapitel 12 von 31', 'Chapter 12 of 31')}</p>
       </section>
     </div>
   </div>

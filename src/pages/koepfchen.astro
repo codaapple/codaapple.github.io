@@ -4,133 +4,189 @@ import type { ImageMetadata } from 'astro';
 import Seite from '../layouts/Seite.astro';
 import StilDemo from '../components/StilDemo.svelte';
 import Bingo from '../components/Bingo.svelte';
+import { adresse, texte, type Sprache } from '../data/sprache';
+
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
+const a = adresse(sprache);
 
 // Bildschirmfotos liegen in src/assets/koepfchen/ und erscheinen von selbst, Handy und Laptop gemischt.
 // Zum Austauschen einen Platzhalter mit einem eigenen Bild gleichen Namens überschreiben.
+// Englische Bildunterschriften zu den Dateinamen. Was hier fehlt, erscheint auf Deutsch.
+const englisch: Record<string, string> = {
+  'Startseite am Morgen': 'Home screen in the morning',
+  'Im Notizbuch-Stil': 'In Notebook style',
+  'Wochenansicht am Laptop': 'Week view on the laptop',
+  'Mein Bücherregal': 'My bookshelf',
+  'Bingo mit Katze': 'Bingo with cat',
+};
 // Aus "01-Kalender auf dem Handy.png" wird die Bildunterschrift "Kalender auf dem Handy".
 const dateien = import.meta.glob<{ default: ImageMetadata }>('../assets/koepfchen/*.{png,jpg,jpeg,webp}', { eager: true });
 const fotos = Object.entries(dateien)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([pfad, m]) => ({ bild: m.default, text: pfad.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_ ]*/, '') }));
+  .map(([pfad, m]) => ({ bild: m.default, text: pfad.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_ ]*/, '').normalize('NFC') }))
+  .map((f) => ({ ...f, text: t(f.text, englisch[f.text] ?? f.text) }));
 
 const buecher = [34, 26, 40, 30, 22, 36, 28, 44, 24, 32, 38, 26];
 const farben = ['#ac3278', '#ffd84d', '#2b57c9', '#ffffff', '#8fa37a'];
 ---
-<Seite titel="köpfchen" beschreibung="köpfchen ist die Alltags-App von Zoe Wellershausen: Kalender, Essen, Uni und Hobbys an einem Ort, mit drei Stilen, 24 belebten Hintergründen und einer Katze im Bingo.">
+<Seite titel="köpfchen" sprache={sprache} beschreibung={t(
+  'köpfchen ist die Alltags-App von Zoe Wellershausen: Kalender, Essen, Uni und Hobbys an einem Ort, mit drei Stilen, 24 belebten Hintergründen und einer Katze im Bingo.',
+  'köpfchen is Zoe Wellershausen’s everyday app: calendar, food, university and hobbies in one place, with three styles, 24 animated backgrounds and a cat on the bingo board.'
+)}>
   <article class="rand">
     <header>
       <h1>köpfchen</h1>
       <div class="lead">
-        <p class="gross">Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe.</p>
-        <p>Angefangen hat es im Oktober 2026 mit dem Wunsch, meinen Google Kalender zu ersetzen. Inzwischen wohnen in köpfchen auch meine Rezepte, der Lernplan, das Training, mein Bücherregal und die Ideen fürs Keramikstudio. Ich benutze es auf dem Handy und am Laptop, und es wächst weiter, sobald mir etwas fehlt oder mir etwas Schönes einfällt.</p>
+        <p class="gross">{t('Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe.', 'My whole everyday life in one app that I dreamed up myself.')}</p>
+        <p>{t(
+          'Angefangen hat es im Oktober 2026 mit dem Wunsch, meinen Google Kalender zu ersetzen. Inzwischen wohnen in köpfchen auch meine Rezepte, der Lernplan, das Training, mein Bücherregal und die Ideen fürs Keramikstudio. Ich benutze es auf dem Handy und am Laptop, und es wächst weiter, sobald mir etwas fehlt oder mir etwas Schönes einfällt.',
+          'It started in October 2026 with the wish to replace my Google Calendar. By now köpfchen is also home to my recipes, my study plan, my workouts, my bookshelf and my ideas for the pottery studio. I use it on my phone and on my laptop, and it keeps growing whenever I miss something or come up with something nice. The name is German for “little head”, and if someone “has Köpfchen”, they’re clever.'
+        )}</p>
       </div>
     </header>
 
     <section class="abschnitt">
       <div class="kopfzeile">
-        <h2>Die App zieht sich um</h2>
-        <p>Ich wollte eine App, die ich gern aufmache. Deshalb hat köpfchen drei Stile und acht Farbwelten, jede hell und dunkel. Dahinter bewegen sich 24 Hintergründe: Im Notizbuch kritzelt ein Stift Boote und Schneemänner und radiert sie wieder weg, im Nachtglas schwimmen Fische durchs Licht. Vier der Farbwelten gibt es hier zum Durchklicken.</p>
+        <h2>{t('Die App zieht sich um', 'The app changes outfits')}</h2>
+        <p>{t(
+          'Ich wollte eine App, die ich gern aufmache. Deshalb hat köpfchen drei Stile und acht Farbwelten, jede hell und dunkel. Dahinter bewegen sich 24 Hintergründe: Im Notizbuch kritzelt ein Stift Boote und Schneemänner und radiert sie wieder weg, im Nachtglas schwimmen Fische durchs Licht. Vier der Farbwelten gibt es hier zum Durchklicken.',
+          'I wanted an app that I enjoy opening. That’s why köpfchen has three styles and eight color worlds, each in light and dark. Behind them, 24 backgrounds are in motion: in Notebook a pen doodles boats and snowmen and erases them again, in Night Glass fish swim through the light. You can click through four of the color worlds here.'
+        )}</p>
       </div>
-      <StilDemo client:load />
-      <p class="leise fuss">Für diese Seite nachgebaut, mit erfundenen Einträgen.</p>
+      <StilDemo client:load {sprache} />
+      <p class="leise fuss">{t('Für diese Seite nachgebaut, mit erfundenen Einträgen.', 'Rebuilt for this page, with made-up entries.')}</p>
     </section>
 
     {fotos.length > 0 && (
       <section class="abschnitt">
-        <h2>Einblicke</h2>
-        <ul class="fotos" tabindex="0" aria-label="Bildschirmfotos, seitlich scrollbar">
+        <h2>{t('Einblicke', 'A look inside')}</h2>
+        <ul class="fotos" tabindex="0" aria-label={t('Bildschirmfotos, seitlich scrollbar', 'Screenshots, scroll sideways')}>
           {fotos.map((f) => (<li><figure><Image src={f.bild} alt={f.text} widths={[480, 1080]} sizes={`${Math.round((560 * f.bild.width) / f.bild.height)}px`} /><figcaption>{f.text}</figcaption></figure></li>))}
         </ul>
       </section>
     )}
 
     <section class="abschnitt">
-      <h2>Ein Tag mit köpfchen</h2>
+      <h2>{t('Ein Tag mit köpfchen', 'A day with köpfchen')}</h2>
       <ol class="strip">
         <li class="panel"><div class="in morgens">
-          <p class="kasten">Morgens</p>
+          <p class="kasten">{t('Morgens', 'In the morning')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <circle cx="214" cy="52" r="26" fill="#ffd84d" /><path d="M214 12 V2 M214 102 V92 M174 52 h-10 M264 52 h-10 M186 24 l-7 -7 M242 80 l7 7 M186 80 l-7 7 M242 24 l7 -7" />
             <rect x="26" y="40" width="84" height="146" rx="14" fill="#fff" /><path d="M56 52 h24" />
             <path d="M42 78 h52 M42 94 h40 M42 110 h48" stroke-width="5" stroke="#ac3278" /><circle cx="68" cy="152" r="15" fill="#ac3278" /><path d="M63 144 L76 152 L63 160 Z" fill="#fff" stroke="none" />
             <path d="M122 138 q10 14 0 28 M136 128 q18 24 0 48 M150 118 q26 34 0 68" fill="none" />
           </svg>
-          <p>Die App fasst den Tag zusammen und liest ihn auf Wunsch vor: Termine, Wetter, was es zu essen gibt.</p>
+          <p>{t(
+          'Die App fasst den Tag zusammen und liest ihn auf Wunsch vor: Termine, Wetter, was es zu essen gibt.',
+          'The app sums up the day and reads it aloud if I want: appointments, weather, what’s for dinner.'
+        )}</p>
         </div></li>
         <li class="panel"><div class="in einkauf">
-          <p class="kasten">Im Supermarkt</p>
+          <p class="kasten">{t('Im Supermarkt', 'At the supermarket')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <path d="M52 68 H216 l-24 70 H70 Z" fill="#fff" /><path d="M14 46 h30 l8 22" fill="none" /><path d="M60 92 h146 M66 116 h132 M92 68 l12 70 M130 68 l4 70 M168 68 l-4 70" stroke-width="2" />
             <circle cx="88" cy="164" r="12" fill="#fff" /><circle cx="172" cy="164" r="12" fill="#fff" />
             <path d="M84 68 C70 40 92 22 108 34 C124 20 146 40 132 68 Z" fill="#e2683c" /><path d="M108 34 q0 -14 10 -18" fill="none" /><path d="M146 68 L152 20 h22 l6 48 Z" fill="#8fa37a" />
           </svg>
-          <p>Die Liste ist nach Regalen sortiert und geht auch ohne Empfang. <a href="/#projekte">Wie das klappt, zeigt die Startseite.</a></p>
+          <p>{t('Die Liste ist nach Regalen sortiert und geht auch ohne Empfang.', 'The list is sorted by aisle and works without a signal.')} <a href={a('/#projekte')}>{t('Wie das klappt, zeigt die Startseite.', 'The home page shows how.')}</a></p>
         </div></li>
         <li class="panel"><div class="in tisch">
-          <p class="kasten">Am Schreibtisch</p>
+          <p class="kasten">{t('Am Schreibtisch', 'At the desk')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <circle cx="66" cy="84" r="46" fill="#fff" /><path d="M54 30 h24 M66 30 v8 M104 44 l8 -8" /><path d="M66 84 V52 A32 32 0 0 1 94 100 Z" fill="#ffd84d" /><circle cx="66" cy="84" r="3" fill="#21100f" />
             <g fill="#fff"><rect x="136" y="38" width="20" height="20" /><rect x="136" y="70" width="20" height="20" /><rect x="136" y="102" width="20" height="20" /></g>
             <path d="M140 48 l5 6 l12 -15 M140 80 l5 6 l12 -15" fill="none" /><path d="M170 48 h70 M170 80 h56 M170 112 h64" />
             <rect x="20" y="150" width="220" height="26" fill="#fff" /><rect x="20" y="150" width="146" height="26" fill="#2b57c9" />
           </svg>
-          <p>Aufräumen oder Klausur: Jede Aufgabenliste wird zur Mission mit Fortschrittsbalken, Stoppuhr und Bestzeit.</p>
+          <p>{t(
+          'Aufräumen oder Klausur: Jede Aufgabenliste wird zur Mission mit Fortschrittsbalken, Stoppuhr und Bestzeit.',
+          'Cleaning or exams: every task list turns into a mission with a progress bar, a stopwatch and a best time.'
+        )}</p>
         </div></li>
         <li class="panel"><div class="in abends">
-          <p class="kasten">Abends</p>
+          <p class="kasten">{t('Abends', 'In the evening')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <rect x="8" y="176" width="244" height="10" fill="#8a5a3c" />
             {buecher.map((h, i) => <rect x={16 + i * 17} y={176 - h * 2} width="17" height={h * 2} fill={farben[(i * 3) % 5]} />)}
             <g transform="translate(112 76)"><path d="M-6 14 C-22 10 -24 -14 -4 -20 C4 -32 24 -28 24 -14 L36 -9 L23 -5 C22 8 12 16 -6 14 Z" fill="#21100f" /><path d="M-10 6 L-38 18 L-12 14 Z" fill="#21100f" /><circle cx="14" cy="-15" r="2.6" fill="#fff" stroke="none" /><path d="M2 14 v14 M10 12 v14" /></g>
           </svg>
-          <p>Bücher, Filme und Spiele haben ein eigenes Regal. Auf den Büchern sitzen Krähen, unten wohnt eine Eichhörnchenfamilie.</p>
+          <p>{t(
+          'Bücher, Filme und Spiele haben ein eigenes Regal. Auf den Büchern sitzen Krähen, unten wohnt eine Eichhörnchenfamilie.',
+          'Books, films and games have their own shelves. Crows perch on the books, and a family of squirrels lives at the bottom.'
+        )}</p>
         </div></li>
       </ol>
     </section>
 
     <section class="abschnitt reihe bingo">
       <div class="panel"><div class="in text">
-        <h2>Vorsätze mit Katze</h2>
-        <p>Aus meinen Vorsätzen fürs neue Jahr ist ein Bingo geworden. Unter dem Brett sitzt eine Katze, jedes Mal in einer anderen Pose, und gibt ihren Senf dazu.</p>
-        <p>Es gibt neun Katzen zur Auswahl. Eine davon sieht aus wie meine eigene.</p>
+        <h2>{t('Vorsätze mit Katze', 'Resolutions with a cat')}</h2>
+        <p>{t(
+          'Aus meinen Vorsätzen fürs neue Jahr ist ein Bingo geworden. Unter dem Brett sitzt eine Katze, jedes Mal in einer anderen Pose, und gibt ihren Senf dazu.',
+          'My New Year’s resolutions have turned into a bingo board. Below it sits a cat, in a different pose every time, sharing its opinion.'
+        )}</p>
+        <p>{t('Es gibt neun Katzen zur Auswahl. Eine davon sieht aus wie meine eigene.', 'There are nine cats to choose from. One of them looks like my own.')}</p>
       </div></div>
-      <div class="panel"><div class="in"><Bingo client:visible /></div></div>
+      <div class="panel"><div class="in"><Bingo client:visible {sprache} /></div></div>
     </section>
 
     <div class="abschnitt zwei">
       <section>
-        <h2>Drei Regeln</h2>
+        <h2>{t('Drei Regeln', 'Three rules')}</h2>
         <dl>
-          <div><dt>Aufschreiben geht schneller als Vergessen</dt><dd>Ein Gedanke ist mit einem Tipp notiert. Sortieren kann ich ihn später.</dd></div>
-          <div><dt>Entschieden wird vorher</dt><dd>Was es zu essen gibt und wann trainiert wird, steht schon im Wochenplan. Morgens muss ich nur noch nachschauen.</dd></div>
-          <div><dt>Die kleine Version zählt auch</dt><dd>In der Klausurphase schaltet der Plan auf ein Minimum um, und das gilt dann als geschafft.</dd></div>
+          <div><dt>{t('Aufschreiben geht schneller als Vergessen', 'Writing it down beats forgetting it')}</dt><dd>{t('Ein Gedanke ist mit einem Tipp notiert. Sortieren kann ich ihn später.', 'A thought is saved with one tap. I can sort it out later.')}</dd></div>
+          <div><dt>{t('Entschieden wird vorher', 'Decisions are made ahead of time')}</dt><dd>{t(
+          'Was es zu essen gibt und wann trainiert wird, steht schon im Wochenplan. Morgens muss ich nur noch nachschauen.',
+          'What’s for dinner and when I work out is already in the weekly plan. In the morning I only have to look it up.'
+        )}</dd></div>
+          <div><dt>{t('Die kleine Version zählt auch', 'The small version counts too')}</dt><dd>{t(
+          'In der Klausurphase schaltet der Plan auf ein Minimum um, und das gilt dann als geschafft.',
+          'During exams the plan switches to a minimum, and doing that minimum counts as done.'
+        )}</dd></div>
         </dl>
       </section>
       <section>
-        <h2>Wieder rausgeflogen</h2>
+        <h2>{t('Wieder rausgeflogen', 'Kicked out again')}</h2>
         <dl>
-          <div><dt>Die realistische Katze</dt><dd>Mit Fellstruktur, Bodenschatten und Mandelaugen. Sie war fertig, aber die gezeichnete gefiel mir besser.</dd></div>
-          <div><dt>Die Katze, die durchs Bingo läuft</dt><dd>Sie spazierte übers Brett und angelte nach den Feldern. Jetzt hat sie einen festen Platz und wechselt nur noch die Pose.</dd></div>
-          <div><dt>Drei von fünf Designs</dt><dd>Für neue Stile gab es fünf Entwürfe. Notizbuch und Nachtglas durften bleiben.</dd></div>
+          <div><dt>{t('Die realistische Katze', 'The realistic cat')}</dt><dd>{t(
+          'Mit Fellstruktur, Bodenschatten und Mandelaugen. Sie war fertig, aber die gezeichnete gefiel mir besser.',
+          'With fur texture, a shadow on the floor and almond eyes. It was finished, but I liked the drawn one better.'
+        )}</dd></div>
+          <div><dt>{t('Die Katze, die durchs Bingo läuft', 'The cat that walks across the board')}</dt><dd>{t(
+          'Sie spazierte übers Brett und angelte nach den Feldern. Jetzt hat sie einen festen Platz und wechselt nur noch die Pose.',
+          'It strolled across the board and swatted at the squares. Now it has a fixed spot and only changes its pose.'
+        )}</dd></div>
+          <div><dt>{t('Drei von fünf Designs', 'Three out of five designs')}</dt><dd>{t(
+          'Für neue Stile gab es fünf Entwürfe. Notizbuch und Nachtglas durften bleiben.',
+          'There were five drafts for new styles. Notebook and Night Glass got to stay.'
+        )}</dd></div>
         </dl>
       </section>
     </div>
 
     <div class="abschnitt zwei">
       <section>
-        <h2>Wer was macht</h2>
-        <p>Die Ideen kommen von mir, genauso wie die Entscheidung, was bleibt und was fliegt. Ich teste sie im Alltag selbst und betreibe Datenbank und Hosting. So wird aus einem Einfall vom Vormittag oft noch am selben Tag ein neuer Teil der App.</p>
+        <h2>{t('Wer was macht', 'Who does what')}</h2>
+        <p>{t(
+          'Die Ideen kommen von mir, genauso wie die Entscheidung, was bleibt und was fliegt. Ich teste sie im Alltag selbst und betreibe Datenbank und Hosting. So wird aus einem Einfall vom Vormittag oft noch am selben Tag ein neuer Teil der App.',
+          'The ideas are mine, and so is the decision about what stays and what goes. I test them in my own daily life and run the database and the hosting. That’s how an idea from the morning often becomes a new part of the app on the same day.'
+        )}</p>
       </section>
       <section>
-        <h2>Unter der Haube</h2>
+        <h2>{t('Unter der Haube', 'Under the hood')}</h2>
         <dl class="technik">
-          <div><dt>Oberfläche</dt><dd>SvelteKit, TypeScript, Tailwind</dd></div>
-          <div><dt>Daten</dt><dd>PostgreSQL bei Supabase, Zugriffsrechte direkt in der Datenbank</dd></div>
-          <div><dt>Verbunden mit</dt><dd>Google Kalender, Steam, Wetterdienst, Claude API</dd></div>
-          <div><dt>Läuft auf</dt><dd>Vercel, als installierbare Web-App mit Offline-Modus</dd></div>
+          <div><dt>{t('Oberfläche', 'Interface')}</dt><dd>SvelteKit, TypeScript, Tailwind</dd></div>
+          <div><dt>{t('Daten', 'Data')}</dt><dd>{t('PostgreSQL bei Supabase, Zugriffsrechte direkt in der Datenbank', 'PostgreSQL on Supabase, with access rights right in the database')}</dd></div>
+          <div><dt>{t('Verbunden mit', 'Connected to')}</dt><dd>{t('Google Kalender, Steam, Wetterdienst, Claude API', 'Google Calendar, Steam, a weather service, Claude API')}</dd></div>
+          <div><dt>{t('Läuft auf', 'Runs on')}</dt><dd>{t('Vercel, als installierbare Web-App mit Offline-Modus', 'Vercel, as an installable web app with an offline mode')}</dd></div>
         </dl>
       </section>
     </div>
+
+    <p class="abschnitt gross">{t('Wie es dazu kam, steht im Blog:', 'How it all happened is on the blog:')} <a href={a('/blog/')}>{t('die Geschichten hinter köpfchen', 'the stories behind köpfchen')}</a>.</p>
   </article>
 </Seite>
 <style>

@@ -1,44 +1,83 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import { beitraege } from '../../data/blog';
+import { andereSprache, beitraege, platz, serie } from '../../data/blog';
+import { adresse, langesDatum, texte } from '../../data/sprache';
 import Seite from '../../layouts/Seite.astro';
+import Bingo from '../../components/Bingo.svelte';
+import OfflineDemo from '../../components/OfflineDemo.svelte';
+import StilDemo from '../../components/StilDemo.svelte';
 
 export async function getStaticPaths() {
   return (await beitraege()).map((b) => ({ params: { id: b.id }, props: { b } }));
 }
 const { b } = Astro.props;
 const { Content } = await render(b);
-const en = b.data.sprache === 'en';
-const datum = b.data.datum.toLocaleDateString(en ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const { sprache } = b.data;
+const t = texte(sprache);
+const a = adresse(sprache);
+const alle = await beitraege();
+const anders = andereSprache(b, alle);
+
+// Serie über köpfchen: Nummer, Nachbarn und Demo
+const teile = alle.filter((x) => x.data.sprache === sprache && platz(x) >= 0).sort((x, y) => platz(x) - platz(y));
+const nr = teile.findIndex((x) => x.id === b.id);
+const vorher = nr > 0 ? teile[nr - 1] : undefined;
+const danach = nr >= 0 ? teile[nr + 1] : undefined;
+const demo = serie[platz(b)]?.demo;
 ---
-<Seite titel={b.data.titel} beschreibung={b.data.kurz} sprache={b.data.sprache}>
+<Seite titel={b.data.titel} beschreibung={b.data.kurz} sprache={sprache} gegenstueck={anders ? `/blog/${anders.id}/` : false}>
   <article class="rand">
     <header>
       <h1>{b.data.titel}</h1>
-      <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum}</time>{b.data.uebersetzung && <a href={`/blog/${b.data.uebersetzung}/`} lang={en ? 'de' : 'en'} hreflang={en ? 'de' : 'en'}>{en ? 'Auf Deutsch lesen' : 'Read in English'}</a>}</p>
+      <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{langesDatum(sprache, b.data.datum)}</time>{nr >= 0 && <span>{t(`köpfchen, Teil ${nr + 1} von ${teile.length}`, `köpfchen, part ${nr + 1} of ${teile.length}`)}</span>}{anders && <a href={`/blog/${anders.id}/`} lang={anders.data.sprache} hreflang={anders.data.sprache}>{t('Read in English', 'Auf Deutsch lesen')}</a>}</p>
     </header>
     {b.data.bild && <div class="panel bild"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" widths={[480, 1024]} sizes="(min-width: 900px) 420px, 100vw" loading="eager" /></div></div>}
     <div class="text">
       {b.data.entwurf && <p class="kasten hinweis">Entwurf, noch nicht online. Zum Veröffentlichen die Zeile „entwurf: true“ löschen.</p>}
       {b.data.hinweis && <p class="kasten hinweis">{b.data.hinweis}</p>}
       <Content />
-      <p class="zurueck"><a href="/blog/">{en ? 'All posts' : 'Alle Beiträge'}</a></p>
+      <p class="zurueck"><a href={a('/blog/')}>{t('Alle Beiträge', 'All posts')}</a></p>
     </div>
   </article>
+  {demo && (
+    <section class="rand abschnitt">
+      <h2>{t('Zum Ausprobieren', 'Try it yourself')}</h2>
+      {demo === 'offline' && <p class="vor">{t('Netz ausschalten, etwas eintragen, Netz wieder einschalten.', 'Switch off the network, add something, switch the network back on.')}</p>}
+      {demo === 'offline' && <OfflineDemo client:visible {sprache} />}
+      {demo === 'stile' && <p class="vor">{t('Ein Nachbau mit vier der acht Farbwelten und erfundenen Einträgen.', 'A replica with four of the eight color worlds and made-up entries.')}</p>}
+      {demo === 'stile' && <StilDemo client:visible {sprache} />}
+      {demo === 'bingo' && <div class="panel bingo"><div class="in"><Bingo client:visible {sprache} /></div></div>}
+    </section>
+  )}
+  {(vorher || danach) && (
+    <nav class="rand abschnitt weiter" aria-label={t('Weitere Teile', 'More parts')}>
+      {vorher && <a href={`/blog/${vorher.id}/`}><span class="leise">{t('Davor', 'Previous')}</span>{vorher.data.titel}</a>}
+      {danach && <a class="danach" href={`/blog/${danach.id}/`}><span class="leise">{t('Weiterlesen', 'Read next')}</span>{danach.data.titel}</a>}
+    </nav>
+  )}
 </Seite>
 <style>
   article { display: grid; gap: 32px 64px; }
   h1 { font-size: clamp(48px, 7.4vw, 96px); line-height: 0.92; margin-top: 8px; }
-  .zeit { display: flex; gap: 24px; margin-top: 12px; }
+  .zeit { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
   .bild .in { aspect-ratio: 1; height: auto; }
   .text { max-width: 66ch; min-width: 0; }
   .hinweis { font-size: 20px; }
   .text :global(> * + *) { margin-top: 20px; }
   .text :global(h3) { margin-top: 40px; }
+  .text :global(ul) { display: grid; gap: 12px; }
+  .text :global(ul li) { position: relative; padding-left: 24px; }
+  .text :global(ul li::before) { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 8px; background: var(--himbeere); }
   .text :global(img) { border: var(--linie) solid var(--tinte); width: 100%; }
   .text :global(audio) { width: 100%; }
   .text .zurueck { margin-top: 48px; font-weight: 600; }
+  .vor { margin: 12px 0 24px; }
+  .bingo { max-width: 640px; margin-top: 24px; --flaeche: var(--salbei); }
+  .weiter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+  .weiter a { font: 400 28px/32px var(--titel); max-width: 420px; }
+  .weiter span { display: block; font: 400 16px/24px var(--text); }
+  .danach { margin-left: auto; text-align: right; }
   @media (min-width: 900px) {
     article { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; }
     header { grid-column: 1 / -1; }

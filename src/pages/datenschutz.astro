@@ -1,21 +1,39 @@
 ---
 import Seite from '../layouts/Seite.astro';
 import { profil } from '../data/profil';
+import { texte, type Sprache } from '../data/sprache';
+
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
 ---
-<Seite titel="Datenschutz" beschreibung="Datenschutzhinweise für zoewelli.de.">
+<Seite titel={t('Datenschutz', 'Privacy')} sprache={sprache} beschreibung={t('Datenschutzhinweise für zoewelli.de.', 'Privacy information for zoewelli.de.')}>
   <div class="rand text">
-    <h1>Datenschutz</h1>
-    <p>Verantwortlich für diese Webseite ist {profil.name}, <a href={`mailto:${profil.mail}`}>{profil.mail}</a>.</p>
-    <h2>Keine Cookies, keine Statistik</h2>
-    <p>Die Seite setzt keine Cookies und misst keine Besuche. Schriften und Bilder liegen auf demselben Server wie die Seite.</p>
+    <h1>{t('Datenschutz', 'Privacy')}</h1>
+    {sprache === 'en' && <p class="leise">This is a translation of the <a href="/datenschutz/">German version</a>.</p>}
+    <p>{t('Verantwortlich für diese Webseite ist', 'This website is run by')} {profil.name}, <a href={`mailto:${profil.mail}`}>{profil.mail}</a>.</p>
+    <h2>{t('Keine Cookies, keine Statistik', 'No cookies, no analytics')}</h2>
+    <p>{t(
+          'Die Seite setzt keine Cookies und misst keine Besuche. Schriften und Bilder liegen auf demselben Server wie die Seite.',
+          'This site sets no cookies and does not track visits. Fonts and images are served from the same server as the site.'
+        )}</p>
     <h2>Hosting</h2>
-    <p>Die Seite liegt bei GitHub Pages, einem Dienst von GitHub, Inc. in den USA. Beim Aufruf verarbeitet GitHub technische Daten wie die IP-Adresse, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+    <p>{t(
+          'Die Seite liegt bei GitHub Pages, einem Dienst von GitHub, Inc. in den USA. Beim Aufruf verarbeitet GitHub technische Daten wie die IP-Adresse, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.',
+          'The site is hosted on GitHub Pages, a service of GitHub, Inc. in the USA. When you open a page, GitHub processes technical data such as your IP address to deliver the site and protect it from attacks. The legal basis is Art. 6(1)(f) GDPR.'
+        )} {t('Mehr dazu steht in der', 'You can read more in')} <a href={t('https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement', 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement')}>{t('Datenschutzerklärung von GitHub', 'GitHub’s privacy statement')}</a>.</p>
     <h2>Video</h2>
-    <p>Das Video auf der Seite zu Bubble Odysea kommt von Vimeo. Erst nach einem Klick auf „Gameplay-Video abspielen“ wird eine Verbindung zu Vimeo aufgebaut.</p>
-    <h2>E-Mail</h2>
-    <p>Wer mir schreibt, dessen Nachricht und Adresse nutze ich nur, um zu antworten.</p>
-    <h2>Rechte</h2>
-    <p>Es gibt ein Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+    <p>{t(
+          'Das Video auf der Seite zu Bubble Odysea kommt von Vimeo. Erst nach einem Klick auf „Gameplay-Video abspielen“ wird eine Verbindung zu Vimeo aufgebaut.',
+          'The video on the Bubble Odysea page comes from Vimeo. Your browser only connects to Vimeo once you click “Play the gameplay video”.'
+        )}</p>
+    <h2>{t('E-Mail', 'Email')}</h2>
+    <p>{t('Wer mir schreibt, dessen Nachricht und Adresse nutze ich nur, um zu antworten.', 'If you write to me, I only use your message and your address to reply.')}</p>
+    <h2>{t('Rechte', 'Your rights')}</h2>
+    <p>{t(
+          'Es gibt ein Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.',
+          'You have the right to access, rectification, erasure, restriction of processing and objection, and the right to lodge a complaint with a data protection authority.'
+        )}</p>
   </div>
 </Seite>
 <style>

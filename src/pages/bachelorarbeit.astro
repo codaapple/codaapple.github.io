@@ -1,6 +1,11 @@
 ---
 import Seite from '../layouts/Seite.astro';
 import LinealDemo from '../components/LinealDemo.svelte';
+import { texte, type Sprache } from '../data/sprache';
+
+interface Props { sprache?: Sprache; }
+const { sprache = 'de' } = Astro.props;
+const t = texte(sprache);
 
 const pdf = '/bachelorarbeit-zoe-wellershausen.pdf';
 
@@ -19,53 +24,68 @@ const X = paare.map(([i, j]) => schnitt(A[i], B[j], A[j], B[i]));
 const zug = (...p: P[]) => p.map((q) => q.map((w) => w.toFixed(1)).join(',')).join(' ');
 const stück = (p: P, q: P, s: number): P => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
 ---
-<Seite titel="Bachelorarbeit" beschreibung="Warum ist a + b = b + a? Die Bachelorarbeit von Zoe Wellershausen beantwortet das mit einem Lineal und projektiver Geometrie. Mit Demo zum Ausprobieren.">
+<Seite titel={t('Bachelorarbeit', 'Bachelor’s thesis')} sprache={sprache} beschreibung={t(
+  'Warum ist a + b = b + a? Die Bachelorarbeit von Zoe Wellershausen beantwortet das mit einem Lineal und projektiver Geometrie. Mit Demo zum Ausprobieren.',
+  'Why is a + b = b + a? Zoe Wellershausen’s bachelor’s thesis answers that with a ruler and projective geometry. With a demo to play with.'
+)}>
   <article class="rand">
     <header>
-      <h1 aria-label="Bachelorarbeit: a + b = b + a"><span class="a">a</span> + <span class="b">b</span> = <span class="b">b</span> + <span class="a">a</span></h1>
+      <h1 aria-label={t('Bachelorarbeit: a + b = b + a', 'Bachelor’s thesis: a + b = b + a')}><span class="a">a</span> + <span class="b">b</span> = <span class="b">b</span> + <span class="a">a</span></h1>
       <div class="lead">
         <div>
-          <p class="gross">Warum darf man beim Addieren eigentlich tauschen?</p>
-          <p>Die Frage klingt nach Grundschule und hat mich durch meine ganze Bachelorarbeit begleitet. Addiert wird dort mit dem Lineal: Man zeichnet ein paar Geraden, und wo die letzte ankommt, steht die Summe. Für a&nbsp;+&nbsp;b und b&nbsp;+&nbsp;a entstehen dabei verschiedene Zeichnungen. Trotzdem enden sie im selben Punkt, und dafür gibt es einen Grund.</p>
+          <p class="gross">{t('Warum darf man beim Addieren eigentlich tauschen?', 'Why are you allowed to swap numbers when you add them?')}</p>
+          <p>{t(
+          'Die Frage klingt nach Grundschule und hat mich durch meine ganze Bachelorarbeit begleitet. Addiert wird dort mit dem Lineal: Man zeichnet ein paar Geraden, und wo die letzte ankommt, steht die Summe. Für a\u00a0+\u00a0b und b\u00a0+\u00a0a entstehen dabei verschiedene Zeichnungen. Trotzdem enden sie im selben Punkt, und dafür gibt es einen Grund.',
+          'It sounds like a question from primary school, and it stayed with me through my whole bachelor’s thesis. There, you add with a ruler: you draw a few lines, and the last one lands on the sum. a\u00a0+\u00a0b and b\u00a0+\u00a0a give you two different drawings. They still end at the same point, and there’s a reason for that.'
+        )}</p>
         </div>
         <div>
           <dl>
-            <div><dt>Titel</dt><dd>Die Addition aus der Perspektive der projektiven Geometrie</dd></div>
-            <div><dt>Institut</dt><dd>Theoretische Informatik, Mathematik und Operations Research, Universität der Bundeswehr München</dd></div>
-            <div><dt>Stand</dt><dd>abgegeben im Dezember 2026</dd></div>
+            <div><dt>{t('Titel', 'Title')}</dt><dd>Die Addition aus der Perspektive der projektiven Geometrie{sprache === 'en' && ' (Addition from the perspective of projective geometry)'}</dd></div>
+            <div><dt>{t('Institut', 'Institute')}</dt><dd>{t(
+          'Theoretische Informatik, Mathematik und Operations Research, Universität der Bundeswehr München',
+          'Theoretical Computer Science, Mathematics and Operations Research, University of the Bundeswehr Munich'
+        )}</dd></div>
+            <div><dt>{t('Stand', 'Status')}</dt><dd>{t('abgegeben im Dezember 2026', 'submitted in December 2026')}</dd></div>
           </dl>
-          <p class="knoepfe"><a class="knopf voll" href={pdf}>Arbeit lesen (PDF, 86 Seiten)</a></p>
+          <p class="knoepfe"><a class="knopf voll" href={pdf}>{t('Arbeit lesen (PDF, 86 Seiten)', 'Read the thesis (PDF, 86 pages, in German)')}</a></p>
         </div>
       </div>
     </header>
 
     <section class="abschnitt">
       <div class="kopfzeile">
-        <h2>Addieren mit dem Lineal</h2>
+        <h2>{t('Addieren mit dem Lineal', 'Adding with a ruler')}</h2>
         <ol class="schritte">
-          <li>Verbinde die erste Zahl mit dem Punkt über der Null.</li>
-          <li>Geh von der zweiten Zahl senkrecht hoch zur gepunkteten Linie.</li>
-          <li>Zieh von dort die Parallele zur ersten Linie. Sie trifft die Summe.</li>
+          <li>{t('Verbinde die erste Zahl mit dem Punkt über der Null.', 'Connect the first number to the point above zero.')}</li>
+          <li>{t('Geh von der zweiten Zahl senkrecht hoch zur gepunkteten Linie.', 'Go straight up from the second number to the dotted line.')}</li>
+          <li>{t('Zieh von dort die Parallele zur ersten Linie. Sie trifft die Summe.', 'From there, draw the parallel to the first line. It hits the sum.')}</li>
         </ol>
       </div>
-      <LinealDemo client:visible />
-      <p class="leise fuss">Blau ist a&nbsp;+&nbsp;b, pink ist b&nbsp;+&nbsp;a. Gestrichelt sind die Schritte 1 und 2, fett ist Schritt 3.</p>
+      <LinealDemo client:visible {sprache} />
+      <p class="leise fuss">{t(
+          'Blau ist a\u00a0+\u00a0b, pink ist b\u00a0+\u00a0a. Gestrichelt sind die Schritte 1 und 2, fett ist Schritt 3.',
+          'Blue is a\u00a0+\u00a0b, pink is b\u00a0+\u00a0a. Steps 1 and 2 are dashed, step 3 is bold.'
+        )}</p>
     </section>
 
     <section class="abschnitt">
-      <h2>Der Weg zur Antwort</h2>
+      <h2>{t('Der Weg zur Antwort', 'The path to the answer')}</h2>
       <ol class="strip">
         <li class="panel"><div class="in eins">
-          <p class="kasten">Der Horizont</p>
+          <p class="kasten">{t('Der Horizont', 'The horizon')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <path d="M0 62 H260" /><path d="M130 62 L40 190 M130 62 L220 190" stroke-width="6" />
             <path d="M30 178 H230 M54 148 H206 M75 122 H185 M92 101 H168 M104 86 H156 M113 75 H147" />
             <circle cx="130" cy="62" r="8" fill="#ffd84d" />
           </svg>
-          <p>Ein Lineal kann keine Parallelen ziehen. Auf einem Bild mit Horizont treffen sie sich aber in einem Punkt, so wie Schienen. Dann genügt es, Punkte zu verbinden.</p>
+          <p>{t(
+          'Ein Lineal kann keine Parallelen ziehen. Auf einem Bild mit Horizont treffen sie sich aber in einem Punkt, so wie Schienen. Dann genügt es, Punkte zu verbinden.',
+          'A ruler can’t draw parallels. In a picture with a horizon, though, they meet in a point, just like train tracks. Then all you have to do is connect points.'
+        )}</p>
         </div></li>
         <li class="panel"><div class="in zwei">
-          <p class="kasten">Sechs Punkte</p>
+          <p class="kasten">{t('Sechs Punkte', 'Six points')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <polyline points={zug(o(8), o(252))} /><polyline points={zug(u(4), u(258))} />
             {paare.map(([i, j], n) => [[A[i], B[j]], [A[j], B[i]]].map(([p, q]) => <polyline points={zug(p, q)} stroke={['#2b57c9', '#ac3278', '#5b4743'][n]} stroke-width="2.5" />))}
@@ -73,43 +93,70 @@ const stück = (p: P, q: P, s: number): P => [p[0] + (q[0] - p[0]) * s, p[1] + (
             {[...A, ...B].map((p) => <circle cx={p[0]} cy={p[1]} r="5" fill="#21100f" />)}
             {X.map((p) => <circle cx={p[0]} cy={p[1]} r="7" fill="#ffd84d" />)}
           </svg>
-          <p>Beide Zeichnungen übereinander ergeben eine Figur aus dem Satz von Pappos: Verbindet man sechs Punkte über Kreuz, liegen die drei Schnittpunkte auf einer Geraden.</p>
+          <p>{t(
+          'Beide Zeichnungen übereinander ergeben eine Figur aus dem Satz von Pappos: Verbindet man sechs Punkte über Kreuz, liegen die drei Schnittpunkte auf einer Geraden.',
+          'Lay both drawings on top of each other and you get a figure from Pappus’s theorem: connect six points crosswise, and the three intersections lie on one line.'
+        )}</p>
         </div></li>
         <li class="panel"><div class="in drei">
-          <p class="kasten">Der Knick</p>
+          <p class="kasten">{t('Der Knick', 'The bend')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <path d="M130 8 V186 M4 120 H256" />
             <path d="M8 176 L130 140 L196 8 M8 134 L130 98 L175 8 M8 92 L130 56 L154 8" stroke="#ac3278" stroke-width="5" />
             <path d="M20 8 L240 184" stroke="#2b57c9" stroke-width="5" />
           </svg>
-          <p>In der Moulton-Ebene haben manche Geraden einen Knick. Der Satz gilt dort nicht mehr, und prompt kommt bei 2&nbsp;+&nbsp;(−2) etwas anderes heraus als bei (−2)&nbsp;+&nbsp;2.</p>
+          <p>{t(
+          'In der Moulton-Ebene haben manche Geraden einen Knick. Der Satz gilt dort nicht mehr, und prompt kommt bei 2\u00a0+\u00a0(−2) etwas anderes heraus als bei (−2)\u00a0+\u00a02.',
+          'In the Moulton plane some lines have a bend. The theorem no longer holds there, and sure enough, 2\u00a0+\u00a0(−2) gives a different result than (−2)\u00a0+\u00a02.'
+        )}</p>
         </div></li>
         <li class="panel"><div class="in vier">
-          <p class="kasten">Sieben Punkte</p>
+          <p class="kasten">{t('Sieben Punkte', 'Seven points')}</p>
           <svg viewBox="0 0 260 190" aria-hidden="true">
             <path d="M130 14 L226 180 L34 180 Z M130 14 V180 M34 180 L178 97 M226 180 L82 97" /><circle cx="130" cy="124.7" r="55.3" fill="none" />
             {[[130, 14], [226, 180], [34, 180], [130, 180], [178, 97], [82, 97], [130, 124.7]].map(([x, y]) => <circle cx={x} cy={y} r="9" fill="#ffd84d" />)}
           </svg>
-          <p>Die kleinste dieser Ebenen hat sieben Punkte, und 1&nbsp;+&nbsp;1 ergibt darin 0. Die Figur von Pappos passt erst in die nächstgrößere mit 13 Punkten.</p>
+          <p>{t(
+          'Die kleinste dieser Ebenen hat sieben Punkte, und 1\u00a0+\u00a01 ergibt darin 0. Die Figur von Pappos passt erst in die nächstgrößere mit 13 Punkten.',
+          'The smallest of these planes has seven points, and in it 1\u00a0+\u00a01 equals 0. The Pappus figure only fits into the next bigger one, which has 13 points.'
+        )}</p>
         </div></li>
       </ol>
     </section>
 
     <div class="abschnitt spalten">
       <section>
-        <h2>Was herauskam</h2>
+        <h2>{t('Was herauskam', 'What came out of it')}</h2>
         <dl class="lang">
-          <div><dt>Ein Lineal reicht</dt><dd>In jeder projektiven Ebene lässt sich die Addition allein mit Verbinden und Schneiden ausführen. Kein Schritt bleibt je stecken.</dd></div>
-          <div><dt>Tauschen hängt an einem Satz</dt><dd>a&nbsp;+&nbsp;b&nbsp;=&nbsp;b&nbsp;+&nbsp;a gilt immer genau dann, wenn ein Spezialfall des Satzes von Pappos gilt. Beide Richtungen sind ohne Koordinaten bewiesen, nur mit Punkten und Geraden.</dd></div>
-          <div><dt>Es geht auch schief</dt><dd>Für die geknickte Ebene ist von Hand nachgerechnet, wo die beiden Zeichnungen auseinanderlaufen.</dd></div>
+          <div><dt>{t('Ein Lineal reicht', 'A ruler is enough')}</dt><dd>{t(
+          'In jeder projektiven Ebene lässt sich die Addition allein mit Verbinden und Schneiden ausführen. Kein Schritt bleibt je stecken.',
+          'In every projective plane you can add just by connecting points and intersecting lines. No step ever gets stuck.'
+        )}</dd></div>
+          <div><dt>{t('Tauschen hängt an einem Satz', 'Swapping depends on one theorem')}</dt><dd>{t(
+          'a\u00a0+\u00a0b\u00a0=\u00a0b\u00a0+\u00a0a gilt immer genau dann, wenn ein Spezialfall des Satzes von Pappos gilt. Beide Richtungen sind ohne Koordinaten bewiesen, nur mit Punkten und Geraden.',
+          'a\u00a0+\u00a0b\u00a0=\u00a0b\u00a0+\u00a0a always holds exactly when a special case of Pappus’s theorem holds. Both directions are proven without coordinates, using only points and lines.'
+        )}</dd></div>
+          <div><dt>{t('Es geht auch schief', 'It can go wrong, too')}</dt><dd>{t(
+          'Für die geknickte Ebene ist von Hand nachgerechnet, wo die beiden Zeichnungen auseinanderlaufen.',
+          'For the bent plane, the thesis works out by hand where the two drawings drift apart.'
+        )}</dd></div>
         </dl>
       </section>
       <section>
-        <h2>Wie ich gearbeitet habe</h2>
+        <h2>{t('Wie ich gearbeitet habe', 'How I worked')}</h2>
         <dl class="lang">
-          <div><dt>Zwei Arten von Beweisen</dt><dd>Mal nur mit Punkten und Geraden, mal mit Koordinaten. Die Arbeit hält beide streng auseinander, damit klar bleibt, welche Annahme wo gebraucht wird.</dd></div>
-          <div><dt>Jeder Sonderfall zählt</dt><dd>Was passiert, wenn a null ist, wenn beide Zahlen gleich sind oder zwei Linien zusammenfallen? Das steht alles drin.</dd></div>
-          <div><dt>Hilfsmittel offengelegt</dt><dd>Für Gliederung, erste Textentwürfe und Skripte zum Nachrechnen habe ich Claude genutzt. Was genau, steht im Anhang der Arbeit.</dd></div>
+          <div><dt>{t('Zwei Arten von Beweisen', 'Two kinds of proofs')}</dt><dd>{t(
+          'Mal nur mit Punkten und Geraden, mal mit Koordinaten. Die Arbeit hält beide streng auseinander, damit klar bleibt, welche Annahme wo gebraucht wird.',
+          'Some use only points and lines, others use coordinates. The thesis keeps them strictly apart, so it stays clear which assumption is needed where.'
+        )}</dd></div>
+          <div><dt>{t('Jeder Sonderfall zählt', 'Every special case counts')}</dt><dd>{t(
+          'Was passiert, wenn a null ist, wenn beide Zahlen gleich sind oder zwei Linien zusammenfallen? Das steht alles drin.',
+          'What happens if a is zero, if both numbers are equal or if two lines coincide? It’s all in there.'
+        )}</dd></div>
+          <div><dt>{t('Hilfsmittel offengelegt', 'Tools disclosed')}</dt><dd>{t(
+          'Für Gliederung, erste Textentwürfe und Skripte zum Nachrechnen habe ich Claude genutzt. Was genau, steht im Anhang der Arbeit.',
+          'I used Claude for the outline, first drafts of the text and scripts to check the calculations. The appendix of the thesis has the details.'
+        )}</dd></div>
         </dl>
       </section>
     </div>
