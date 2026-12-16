@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { beitraege } from '../../data/blog';
 import Seite from '../../layouts/Seite.astro';
 
 export async function getStaticPaths() {
-  return (await getCollection('blog')).map((b) => ({ params: { id: b.id }, props: { b } }));
+  return (await beitraege()).map((b) => ({ params: { id: b.id }, props: { b } }));
 }
 const { b } = Astro.props;
 const { Content } = await render(b);
@@ -19,6 +20,7 @@ const datum = b.data.datum.toLocaleDateString(en ? 'en-GB' : 'de-DE', { day: 'nu
     </header>
     {b.data.bild && <div class="panel bild"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" widths={[480, 1024]} sizes="(min-width: 900px) 420px, 100vw" loading="eager" /></div></div>}
     <div class="text">
+      {b.data.entwurf && <p class="kasten hinweis">Entwurf, noch nicht online. Zum Veröffentlichen die Zeile „entwurf: true“ löschen.</p>}
       {b.data.hinweis && <p class="kasten hinweis">{b.data.hinweis}</p>}
       <Content />
       <p class="zurueck"><a href="/blog/">{en ? 'All posts' : 'Alle Beiträge'}</a></p>

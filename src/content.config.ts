@@ -15,6 +15,8 @@ const blog = defineCollection({
       uebersetzung: z.string().optional(),
       bild: image().optional(),
       hinweis: z.string().optional(),
+      // true = nur bei "npm run dev" sichtbar, geht nicht online
+      entwurf: z.boolean().default(false),
     }),
 });
 

@@ -1,8 +1,8 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { beitraege as ladeBeitraege } from '../data/blog';
 
 export async function GET(context) {
-  const beitraege = (await getCollection('blog')).sort((a, b) => b.data.datum - a.data.datum);
+  const beitraege = await ladeBeitraege();
   return rss({
     title: 'Zoe Wellershausen',
     description: 'Über Programmieren lernen, Game Jams und diese Webseite.',

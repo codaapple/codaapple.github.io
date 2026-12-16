@@ -5,7 +5,8 @@ import Seite from '../layouts/Seite.astro';
 import StilDemo from '../components/StilDemo.svelte';
 import Bingo from '../components/Bingo.svelte';
 
-// Bildschirmfotos in src/assets/koepfchen/ ablegen, dann erscheinen sie von selbst.
+// Bildschirmfotos liegen in src/assets/koepfchen/ und erscheinen von selbst, Handy und Laptop gemischt.
+// Zum Austauschen einen Platzhalter mit einem eigenen Bild gleichen Namens überschreiben.
 // Aus "01-Kalender auf dem Handy.png" wird die Bildunterschrift "Kalender auf dem Handy".
 const dateien = import.meta.glob<{ default: ImageMetadata }>('../assets/koepfchen/*.{png,jpg,jpeg,webp}', { eager: true });
 const fotos = Object.entries(dateien)
@@ -36,9 +37,9 @@ const farben = ['#ac3278', '#ffd84d', '#2b57c9', '#ffffff', '#8fa37a'];
 
     {fotos.length > 0 && (
       <section class="abschnitt">
-        <h2>So sieht sie wirklich aus</h2>
-        <ul class="fotos">
-          {fotos.map((f) => (<li><figure><Image src={f.bild} alt={f.text} widths={[360, 720]} sizes="360px" /><figcaption>{f.text}</figcaption></figure></li>))}
+        <h2>Einblicke</h2>
+        <ul class="fotos" tabindex="0" aria-label="Bildschirmfotos, seitlich scrollbar">
+          {fotos.map((f) => (<li><figure><Image src={f.bild} alt={f.text} widths={[480, 1080]} sizes={`${Math.round((560 * f.bild.width) / f.bild.height)}px`} /><figcaption>{f.text}</figcaption></figure></li>))}
         </ul>
       </section>
     )}
@@ -162,8 +163,8 @@ const farben = ['#ac3278', '#ffd84d', '#2b57c9', '#ffffff', '#8fa37a'];
   .zwei .technik dt { font: 600 18px/28px var(--text); }
 
   .fotos { display: flex; gap: 24px; overflow-x: auto; margin-top: 32px; padding-bottom: 16px; }
-  .fotos li { flex: 0 0 min(360px, 78vw); }
-  .fotos img { border: var(--linie) solid var(--tinte); }
+  .fotos li { flex: none; }
+  .fotos img { border: var(--linie) solid var(--tinte); height: 560px; width: auto; max-width: none; }
   figcaption { margin-top: 8px; font-size: 16px; }
 
   @media (min-width: 900px) {

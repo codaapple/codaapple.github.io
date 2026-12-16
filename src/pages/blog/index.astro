@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { beitraege as ladeBeitraege } from '../../data/blog';
 import Seite from '../../layouts/Seite.astro';
-const beitraege = (await getCollection('blog', (b) => b.data.sprache === 'de')).sort((a, b) => +b.data.datum - +a.data.datum);
+const beitraege = await ladeBeitraege('de');
 const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Seite titel="Blog" beschreibung="Blog von Zoe Wellershausen über Programmieren lernen, Game Jams und diese Webseite.">
@@ -13,7 +13,7 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
         <li>
           {b.data.bild && <div class="panel"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" width={480} height={480} /></div></div>}
           <div>
-            <h2><a href={`/blog/${b.id}/`}>{b.data.titel}</a></h2>
+            <h2><a href={`/blog/${b.id}/`}>{b.data.titel}</a>{b.data.entwurf && ' (Entwurf)'}</h2>
             <p>{b.data.kurz}</p>
             <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum(b.data.datum)}</time>{b.data.uebersetzung && <a href={`/blog/${b.data.uebersetzung}/`} lang="en" hreflang="en">Read in English</a>}</p>
           </div>

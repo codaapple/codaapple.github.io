@@ -1,16 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import Seite from '../layouts/Seite.astro';
 import OfflineDemo from '../components/OfflineDemo.svelte';
 import { profil, werdegang, werkzeuge } from '../data/profil';
+import { beitraege as ladeBeitraege } from '../data/blog';
 import ich from '../assets/zoe/serious.webp';
 import level from '../assets/bubble-odysea/level-1-ausschnitt.webp';
 import schild from '../assets/bubble-odysea/ortsschild.webp';
 
-const beitraege = (await getCollection('blog', (b) => b.data.sprache === 'de'))
-  .sort((a, b) => +b.data.datum - +a.data.datum)
-  .slice(0, 3);
+const beitraege = (await ladeBeitraege('de')).slice(0, 3);
 const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Seite start beschreibung="Zoe Wellershausen studiert Informatik in München und baut Apps und Spiele, zum Beispiel die Alltags-App köpfchen und das Game-Jam-Spiel Bubble Odysea.">

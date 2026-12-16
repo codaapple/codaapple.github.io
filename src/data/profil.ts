@@ -7,7 +7,11 @@ export const profil = {
   // Gelber Kasten im Titelbild. Für alle Felder gilt: leer lassen = wird nicht angezeigt
   zurzeit: 'Frisch abgegeben: meine Bachelorarbeit',
   zurzeitLink: '/bachelorarbeit/',
+  // Steht im gelben Kontaktfeld unten auf jeder Seite
+  kontaktText:
+    'Ich bin bei der Bundeswehr und gerade nicht auf Jobsuche. Über Post zu Game Jams, köpfchen oder meiner Bachelorarbeit freue ich mich trotzdem.',
   linkedin: '',
+  // PDF in den Ordner public/ legen und hier '/lebenslauf.pdf' eintragen
   lebenslaufPdf: '',
 };
 
@@ -22,22 +26,24 @@ export type Station = {
 
 export const werdegang: Station[] = [
   {
-    was: 'Informatik, Bachelor of Science',
-    wo: 'Universität der Bundeswehr München',
-    link: 'https://www.unibw.de',
-    text: 'Meine Bachelorarbeit über das Addieren mit dem Lineal habe ich im Dezember 2026 abgegeben.',
-  },
-  {
     was: 'Cybersecurity, Master of Science',
     wo: 'Universität der Bundeswehr München',
     link: 'https://www.unibw.de',
-    text: 'Im Anschluss an den Bachelor geplant.',
+    zeitraum: 'geplant bis 2028',
+    text: 'Der nächste Schritt nach dem Bachelor.',
   },
   {
-    was: 'Projektmanagerin und ISB',
-    wo: 'Bundeswehr',
-    link: 'https://www.bundeswehr.de',
-    text: 'Ich bin die Schnittstelle zwischen Backend, Frontend und den Menschen, die die Software benutzen.',
+    was: 'Informatik, Bachelor of Science',
+    wo: 'Universität der Bundeswehr München',
+    link: 'https://www.unibw.de',
+    zeitraum: 'bis 2026',
+    text: 'Meine Bachelorarbeit über das Addieren mit dem Lineal habe ich im Dezember 2026 abgegeben.',
+  },
+  {
+    was: 'Ausbildung zum Offizier',
+    wo: 'Offizierschule der Luftwaffe',
+    zeitraum: 'September 2022 bis September 2023',
+    text: 'Dort wurde ich zur Führungskraft der Bundeswehr ausgebildet.',
   },
 ];
 

@@ -1,6 +1,6 @@
 # zoewelli.de
 
-Meine Webseite, gebaut mit [Astro](https://astro.build) und einer kleinen Svelte-Komponente.
+Meine Webseite, gebaut mit [Astro](https://astro.build) und ein paar Svelte-Komponenten.
 
 ## Lokal starten
 
@@ -20,7 +20,7 @@ npm run build    # fertige Seite in dist/
 | Mail, Links, Werdegang, Werkzeuge, gelber Kasten | `src/data/profil.ts` |
 | Startseite | `src/pages/index.astro` |
 | köpfchen | `src/pages/koepfchen.astro` |
-| Screenshots von köpfchen | `src/assets/koepfchen/` (Bild hineinlegen genügt) |
+| Screenshots von köpfchen | `src/assets/koepfchen/` (Platzhalter durch eigene Bilder ersetzen, Dateiname = Bildunterschrift) |
 | Bubble Odysea | `src/pages/bubble-odysea.astro` |
 | Bachelorarbeit | `src/pages/bachelorarbeit.astro`, Demo in `src/components/LinealDemo.svelte`, PDF in `public/` |
 | Blogbeiträge | `src/content/blog/*.md` |
@@ -43,6 +43,8 @@ bild: ../../assets/zoe/gotit.webp
 
 Text in Markdown.
 ```
+
+Mit der Zeile `entwurf: true` im Kopf ist ein Beitrag nur bei `npm run dev` zu sehen.
 
 ## Veröffentlichen
 
