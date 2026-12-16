@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Seite from '../layouts/Seite.astro';
+import StilDemo from '../components/StilDemo.svelte';
+import Bingo from '../components/Bingo.svelte';
+
+// Bildschirmfotos in src/assets/koepfchen/ ablegen, dann erscheinen sie von selbst.
+// Aus "01-Kalender auf dem Handy.png" wird die Bildunterschrift "Kalender auf dem Handy".
+const dateien = import.meta.glob<{ default: ImageMetadata }>('../assets/koepfchen/*.{png,jpg,jpeg,webp}', { eager: true });
+const fotos = Object.entries(dateien)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([pfad, m]) => ({ bild: m.default, text: pfad.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_ ]*/, '') }));
+
+const buecher = [34, 26, 40, 30, 22, 36, 28, 44, 24, 32, 38, 26];
+const farben = ['#ac3278', '#ffd84d', '#2b57c9', '#ffffff', '#8fa37a'];
+---
+<Seite titel="köpfchen" beschreibung="köpfchen ist die Alltags-App von Zoe Wellershausen: Kalender, Essen, Uni und Hobbys an einem Ort, mit drei Stilen, 24 belebten Hintergründen und einer Katze im Bingo.">
+  <article class="rand">
+    <header>
+      <h1>köpfchen</h1>
+      <div class="lead">
+        <p class="gross">Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe.</p>
+        <p>Angefangen hat es im Oktober 2026 mit dem Wunsch, meinen Google Kalender zu ersetzen. Inzwischen wohnen in köpfchen auch meine Rezepte, der Lernplan, das Training, mein Bücherregal und die Ideen fürs Keramikstudio. Ich benutze es auf dem Handy und am Laptop, und es wächst weiter, sobald mir etwas fehlt oder mir etwas Schönes einfällt.</p>
+      </div>
+    </header>
+
+    <section class="abschnitt">
+      <div class="kopfzeile">
+        <h2>Die App zieht sich um</h2>
+        <p>Ich wollte eine App, die ich gern aufmache. Deshalb hat köpfchen drei Stile und acht Farbwelten, jede hell und dunkel. Dahinter bewegen sich 24 Hintergründe: Im Notizbuch kritzelt ein Stift Boote und Schneemänner und radiert sie wieder weg, im Nachtglas schwimmen Fische durchs Licht. Vier der Farbwelten gibt es hier zum Durchklicken.</p>
+      </div>
+      <StilDemo client:load />
+      <p class="leise fuss">Für diese Seite nachgebaut, mit erfundenen Einträgen.</p>
+    </section>
+
+    {fotos.length > 0 && (
+      <section class="abschnitt">
+        <h2>So sieht sie wirklich aus</h2>
+        <ul class="fotos">
+          {fotos.map((f) => (<li><figure><Image src={f.bild} alt={f.text} widths={[360, 720]} sizes="360px" /><figcaption>{f.text}</figcaption></figure></li>))}
+        </ul>
+      </section>
+    )}
+
+    <section class="abschnitt">
+      <h2>Ein Tag mit köpfchen</h2>
+      <ol class="strip">
+        <li class="panel"><div class="in morgens">
+          <p class="kasten">Morgens</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <circle cx="214" cy="52" r="26" fill="#ffd84d" /><path d="M214 12 V2 M214 102 V92 M174 52 h-10 M264 52 h-10 M186 24 l-7 -7 M242 80 l7 7 M186 80 l-7 7 M242 24 l7 -7" />
+            <rect x="26" y="40" width="84" height="146" rx="14" fill="#fff" /><path d="M56 52 h24" />
+            <path d="M42 78 h52 M42 94 h40 M42 110 h48" stroke-width="5" stroke="#ac3278" /><circle cx="68" cy="152" r="15" fill="#ac3278" /><path d="M63 144 L76 152 L63 160 Z" fill="#fff" stroke="none" />
+            <path d="M122 138 q10 14 0 28 M136 128 q18 24 0 48 M150 118 q26 34 0 68" fill="none" />
+          </svg>
+          <p>Die App fasst den Tag zusammen und liest ihn auf Wunsch vor: Termine, Wetter, was es zu essen gibt.</p>
+        </div></li>
+        <li class="panel"><div class="in einkauf">
+          <p class="kasten">Im Supermarkt</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <path d="M52 68 H216 l-24 70 H70 Z" fill="#fff" /><path d="M14 46 h30 l8 22" fill="none" /><path d="M60 92 h146 M66 116 h132 M92 68 l12 70 M130 68 l4 70 M168 68 l-4 70" stroke-width="2" />
+            <circle cx="88" cy="164" r="12" fill="#fff" /><circle cx="172" cy="164" r="12" fill="#fff" />
+            <path d="M84 68 C70 40 92 22 108 34 C124 20 146 40 132 68 Z" fill="#e2683c" /><path d="M108 34 q0 -14 10 -18" fill="none" /><path d="M146 68 L152 20 h22 l6 48 Z" fill="#8fa37a" />
+          </svg>
+          <p>Die Liste ist nach Regalen sortiert und geht auch ohne Empfang. <a href="/#projekte">Wie das klappt, zeigt die Startseite.</a></p>
+        </div></li>
+        <li class="panel"><div class="in tisch">
+          <p class="kasten">Am Schreibtisch</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <circle cx="66" cy="84" r="46" fill="#fff" /><path d="M54 30 h24 M66 30 v8 M104 44 l8 -8" /><path d="M66 84 V52 A32 32 0 0 1 94 100 Z" fill="#ffd84d" /><circle cx="66" cy="84" r="3" fill="#21100f" />
+            <g fill="#fff"><rect x="136" y="38" width="20" height="20" /><rect x="136" y="70" width="20" height="20" /><rect x="136" y="102" width="20" height="20" /></g>
+            <path d="M140 48 l5 6 l12 -15 M140 80 l5 6 l12 -15" fill="none" /><path d="M170 48 h70 M170 80 h56 M170 112 h64" />
+            <rect x="20" y="150" width="220" height="26" fill="#fff" /><rect x="20" y="150" width="146" height="26" fill="#2b57c9" />
+          </svg>
+          <p>Aufräumen oder Klausur: Jede Aufgabenliste wird zur Mission mit Fortschrittsbalken, Stoppuhr und Bestzeit.</p>
+        </div></li>
+        <li class="panel"><div class="in abends">
+          <p class="kasten">Abends</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <rect x="8" y="176" width="244" height="10" fill="#8a5a3c" />
+            {buecher.map((h, i) => <rect x={16 + i * 17} y={176 - h * 2} width="17" height={h * 2} fill={farben[(i * 3) % 5]} />)}
+            <g transform="translate(112 76)"><path d="M-6 14 C-22 10 -24 -14 -4 -20 C4 -32 24 -28 24 -14 L36 -9 L23 -5 C22 8 12 16 -6 14 Z" fill="#21100f" /><path d="M-10 6 L-38 18 L-12 14 Z" fill="#21100f" /><circle cx="14" cy="-15" r="2.6" fill="#fff" stroke="none" /><path d="M2 14 v14 M10 12 v14" /></g>
+          </svg>
+          <p>Bücher, Filme und Spiele haben ein eigenes Regal. Auf den Büchern sitzen Krähen, unten wohnt eine Eichhörnchenfamilie.</p>
+        </div></li>
+      </ol>
+    </section>
+
+    <section class="abschnitt reihe bingo">
+      <div class="panel"><div class="in text">
+        <h2>Vorsätze mit Katze</h2>
+        <p>Aus meinen Vorsätzen fürs neue Jahr ist ein Bingo geworden. Unter dem Brett sitzt eine Katze, jedes Mal in einer anderen Pose, und gibt ihren Senf dazu.</p>
+        <p>Es gibt neun Katzen zur Auswahl. Eine davon sieht aus wie meine eigene.</p>
+      </div></div>
+      <div class="panel"><div class="in"><Bingo client:visible /></div></div>
+    </section>
+
+    <div class="abschnitt zwei">
+      <section>
+        <h2>Drei Regeln</h2>
+        <dl>
+          <div><dt>Aufschreiben geht schneller als Vergessen</dt><dd>Ein Gedanke ist mit einem Tipp notiert. Sortieren kann ich ihn später.</dd></div>
+          <div><dt>Entschieden wird vorher</dt><dd>Was es zu essen gibt und wann trainiert wird, steht schon im Wochenplan. Morgens muss ich nur noch nachschauen.</dd></div>
+          <div><dt>Die kleine Version zählt auch</dt><dd>In der Klausurphase schaltet der Plan auf ein Minimum um, und das gilt dann als geschafft.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Wieder rausgeflogen</h2>
+        <dl>
+          <div><dt>Die realistische Katze</dt><dd>Mit Fellstruktur, Bodenschatten und Mandelaugen. Sie war fertig, aber die gezeichnete gefiel mir besser.</dd></div>
+          <div><dt>Die Katze, die durchs Bingo läuft</dt><dd>Sie spazierte übers Brett und angelte nach den Feldern. Jetzt hat sie einen festen Platz und wechselt nur noch die Pose.</dd></div>
+          <div><dt>Drei von fünf Designs</dt><dd>Für neue Stile gab es fünf Entwürfe. Notizbuch und Nachtglas durften bleiben.</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <div class="abschnitt zwei">
+      <section>
+        <h2>Wer was macht</h2>
+        <p>Die Ideen kommen von mir, genauso wie die Entscheidung, was bleibt und was fliegt. Ich teste sie im Alltag selbst und betreibe Datenbank und Hosting. So wird aus einem Einfall vom Vormittag oft noch am selben Tag ein neuer Teil der App.</p>
+      </section>
+      <section>
+        <h2>Unter der Haube</h2>
+        <dl class="technik">
+          <div><dt>Oberfläche</dt><dd>SvelteKit, TypeScript, Tailwind</dd></div>
+          <div><dt>Daten</dt><dd>PostgreSQL bei Supabase, Zugriffsrechte direkt in der Datenbank</dd></div>
+          <div><dt>Verbunden mit</dt><dd>Google Kalender, Steam, Wetterdienst, Claude API</dd></div>
+          <div><dt>Läuft auf</dt><dd>Vercel, als installierbare Web-App mit Offline-Modus</dd></div>
+        </dl>
+      </section>
+    </div>
+  </article>
+</Seite>
+<style>
+  h1 { color: var(--himbeere); font-size: clamp(88px, 22.5vw, 336px); line-height: 0.8; margin: 16px 0 88px -0.03em; }
+  .lead { display: grid; gap: 24px 64px; }
+  .gross { font: 400 40px/46px var(--titel); text-wrap: balance; }
+  .kopfzeile { display: grid; gap: 16px 64px; margin-bottom: 32px; }
+  .fuss { font-size: 15px; line-height: 24px; margin-top: 12px; }
+
+  .strip { display: grid; gap: var(--steg); margin-top: 32px; }
+  .strip .in { display: flex; flex-direction: column; gap: 20px; padding: 0 24px 28px; font-size: 17px; line-height: 25px; }
+  .strip .kasten { align-self: flex-start; margin: -3px 0 0 -27px; }
+  .strip svg { width: 100%; max-width: 260px; margin: auto; stroke: var(--tinte); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
+  .morgens { --flaeche: #fdeef5; }
+  .einkauf { --flaeche: var(--salbei); }
+  .tisch { --flaeche: #fff; }
+  .abends { --flaeche: #dfe6fa; }
+
+  .bingo .in { min-height: 480px; }
+  .text { --flaeche: var(--himbeere); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 40px 32px; }
+  .bingo .panel:last-child { --flaeche: var(--salbei); }
+
+  .zwei { display: grid; gap: 64px; }
+  .zwei h2, .zwei p { max-width: 62ch; }
+  .zwei h2 { margin-bottom: 24px; }
+  .zwei dl { display: grid; gap: 20px; }
+  .zwei dt { font: 400 26px/32px var(--titel); }
+  .technik div { display: grid; grid-template-columns: 136px 1fr; align-items: baseline; }
+  .zwei .technik { gap: 12px; }
+  .zwei .technik dt { font: 600 18px/28px var(--text); }
+
+  .fotos { display: flex; gap: 24px; overflow-x: auto; margin-top: 32px; padding-bottom: 16px; }
+  .fotos li { flex: 0 0 min(360px, 78vw); }
+  .fotos img { border: var(--linie) solid var(--tinte); }
+  figcaption { margin-top: 8px; font-size: 16px; }
+
+  @media (min-width: 900px) {
+    .lead { grid-template-columns: 5fr 7fr; }
+    .kopfzeile { grid-template-columns: 5fr 7fr; }
+    .bingo { grid-template-columns: 1fr 1.15fr; }
+    .text { padding: 40px 96px 40px 48px; }
+    .bingo .panel:last-child .in { padding-left: 56px; }
+    .zwei { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 620px) and (max-width: 1099px) { .strip { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) {
+    .strip { grid-template-columns: repeat(4, 1fr); --schraeg: 32px; }
+    .strip .panel:not(:last-child) { --r: var(--schraeg); }
+    .strip .panel:not(:first-child) { --l: var(--schraeg); margin-left: calc(-1 * var(--schraeg)); }
+    .strip .panel:not(:last-child) .in { padding-right: 44px; }
+    .strip .panel:not(:first-child) .in { padding-left: 44px; }
+    .strip .panel:not(:first-child) .kasten { margin-left: -14px; }
+  }
+  @media (max-width: 899px) { .bingo .in.text { min-height: 0; } .bingo .in { min-height: 440px; } h1 { margin-bottom: 40px; line-height: 0.9; } .gross { font-size: 32px; line-height: 38px; } .technik div { grid-template-columns: 112px 1fr; } }
+</style>

@@ -1,0 +1,98 @@
+@import '@fontsource/londrina-solid/latin-400.css';
+@import '@fontsource/londrina-solid/latin-900.css';
+@import '@fontsource-variable/figtree';
+
+:root {
+  color-scheme: light;
+  --tinte: #21100f;
+  --tinte-2: #5b4743;
+  --papier: #ffffff;
+  --salbei: #e6ead9;
+  --gelb: #ffd84d;
+  --himbeere: #ac3278;
+  --meer: #2b57c9;
+  --linie: 3px;
+  --steg: 16px;
+  --schraeg: 56px;
+  --titel: 'Londrina Solid', 'Arial Narrow', sans-serif;
+  --text: 'Figtree Variable', system-ui, sans-serif;
+  --kurve: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--tinte);
+  font-family: var(--text);
+  font-size: 18px;
+  line-height: 28px;
+}
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--titel); font-weight: 900; line-height: 1; text-wrap: balance; }
+h2 { font-size: clamp(40px, 5vw, 64px); }
+h3 { font-size: 28px; font-weight: 400; line-height: 32px; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--himbeere); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { color: var(--himbeere); }
+:focus-visible { outline: 3px solid var(--meer); outline-offset: 3px; }
+::selection { background: var(--gelb); color: var(--tinte); }
+
+.rand { width: min(1200px, 100% - 48px); margin-inline: auto; }
+.abschnitt { margin-top: 112px; }
+.leise { color: var(--tinte-2); }
+.sprung { position: absolute; left: -999px; }
+.sprung:focus { left: 16px; top: 16px; background: var(--gelb); padding: 8px 16px; z-index: 9; }
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 8px 20px;
+  border: var(--linie) solid var(--tinte); border-radius: 0;
+  background: var(--papier); color: var(--tinte);
+  font: 600 17px/24px var(--text); text-decoration: none; cursor: pointer;
+  transition: background-color 140ms var(--kurve), color 140ms var(--kurve), transform 100ms var(--kurve);
+}
+.knopf:hover { background: var(--gelb); color: var(--tinte); }
+.knopf:active { transform: translateY(2px); }
+.knopf.voll { background: var(--tinte); color: var(--papier); }
+.knopf.voll:hover { background: var(--gelb); color: var(--tinte); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Comic-Panels: dunkle Fläche außen, Inhalt innen um die Strichstärke kleiner.
+   --l / --r sind die Schrägen der linken und rechten Kante. */
+.panel {
+  --l: 0px; --r: 0px;
+  position: relative; min-width: 0;
+  background: var(--tinte); padding: var(--linie);
+  clip-path: polygon(var(--l) 0, 100% 0, calc(100% - var(--r)) 100%, 0 100%);
+}
+.panel > .in {
+  position: relative; height: 100%; overflow: hidden;
+  background: var(--flaeche, var(--papier));
+  clip-path: polygon(var(--l) 0, 100% 0, calc(100% - var(--r)) 100%, 0 100%);
+}
+.panel .fuellt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reihe { display: grid; gap: var(--steg); }
+@media (min-width: 900px) {
+  .reihe > .panel:not(:last-child) { --r: var(--schraeg); }
+  .reihe > .panel:not(:first-child) { --l: var(--schraeg); margin-left: calc(-1 * var(--schraeg)); }
+}
+
+/* Erzählkasten */
+.kasten {
+  display: inline-block; background: var(--gelb); color: var(--tinte);
+  border: var(--linie) solid var(--tinte); padding: 6px 14px;
+  font: 400 20px/26px var(--titel);
+}
+
+@media (max-width: 899px) {
+  body { font-size: 17px; }
+  .rand { width: calc(100% - 32px); }
+  .abschnitt { margin-top: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

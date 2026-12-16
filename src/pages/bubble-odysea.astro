@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import Seite from '../layouts/Seite.astro';
+import level from '../assets/bubble-odysea/level-1.webp';
+import schild from '../assets/bubble-odysea/ortsschild.webp';
+import hai from '../assets/bubble-odysea/hai-ausschnitt.webp';
+import tuete from '../assets/bubble-odysea/muelltuete.webp';
+import fehler from '../assets/bubble-odysea/shader-fehler.webp';
+
+const team = ['MrMinimal', 'Kelteseth', 'KiraCodez', 'JoeyGartain', 'TobyMoby'];
+---
+<Seite titel="Bubble Odysea" beschreibung="Bubble Odysea ist ein Handyspiel vom Global Game Jam 2025, gebaut mit Godot. Zoe Wellershausen hat Hauptmenü, Abspann, Icon und Export gemacht.">
+  <article class="rand">
+    <h1>Bubble Odysea</h1>
+    <div class="reihe kopfbild">
+      <div class="panel"><div class="in"><Image src={schild} alt="Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard" class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" /></div></div>
+      <div class="panel"><div class="in wort">
+        <p class="gross">Eine Luftblase will aus der Tiefsee nach oben. Wer das Handy neigt, rollt sie durchs Labyrinth.</p>
+        <div class="knoepfe"><a class="knopf" href="https://codaapple.itch.io/bubble-odysea">Im Browser spielen</a></div>
+      </div></div>
+    </div>
+
+    <div class="abschnitt zwei">
+      <section>
+        <h2>Das Spiel</h2>
+        <p>Das Thema beim Global Game Jam 2025 war „Bubbles“. An Seesternen und Nägeln schrumpft die Blase, nach drei Treffern ist Schluss. Unterwegs taucht immer mehr Müll auf und erzählt, was oben passiert ist.</p>
+        <p>Gebaut haben wir es an einem Wochenende mit der Godot Engine. Es ist ein Prototyp geblieben: Der Start dauert etwas, und in Level 1 fehlen manchmal Texturen.</p>
+      </section>
+      <section>
+        <h2>Mein Teil</h2>
+        <ul class="punkte">
+          <li>Hauptmenü und Endbildschirm</li>
+          <li>scrollender Abspann, auf Basis eines freien Godot-Plugins</li>
+          <li>App-Icon</li>
+          <li>Export für Web und Handy</li>
+          <li>Musik in den Levels eingebunden</li>
+          <li>Jam-Seite und Blog</li>
+        </ul>
+        <p>Es war mein erster Game Jam. <a href="/blog/ggj-2025-de/">Das Tagebuch dazu steht im Blog.</a></p>
+      </section>
+    </div>
+
+    <div class="abschnitt">
+      <div class="video panel"><div class="in">
+        <button class="laden" type="button" data-video="https://player.vimeo.com/video/1050489003?h=8c4a4a838d&dnt=1&autoplay=1">
+          <Image src={hai} alt="" class="fuellt" widths={[600, 900]} sizes="(min-width: 1200px) 1200px, 100vw" />
+          <span class="kasten">Gameplay-Video abspielen (lädt von Vimeo)</span>
+        </button>
+      </div></div>
+    </div>
+
+    <ul class="abschnitt bilder">
+      <li><figure><Image src={level} alt="Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad" width={720} height={450} fit="cover" position="left bottom" /><figcaption>Auf dem Deck eines gesunkenen Schiffs.</figcaption></figure></li>
+      <li><figure><Image src={fehler} alt="Das Level in grellem Blau, Rot und Schwarz" width={720} height={450} fit="cover" /><figcaption>So sah es aus, als der Shader nicht wollte.</figcaption></figure></li>
+      <li><figure><Image src={tuete} alt="Eine treibende Mülltüte mit dem Godot-Logo" width={720} height={450} fit="cover" /><figcaption>Müll mit Logo: eine Tüte aus der Godot Engine.</figcaption></figure></li>
+    </ul>
+
+    <section class="abschnitt team">
+      <h2>Team</h2>
+      <p>Programmiert, modelliert und komponiert haben {team.map((t, i) => (<><a href={`https://github.com/${t}`}>{t}</a>{i < team.length - 2 ? ', ' : i === team.length - 2 ? ' und ' : ''}</>))}, zusammen mit mir. Der Code liegt <a href="https://github.com/MrMinimal/ggj-2025">auf GitHub</a>, der offizielle Eintrag <a href="https://globalgamejam.org/games/2025/bubble-odysea-5">beim Global Game Jam</a>.</p>
+    </section>
+  </article>
+</Seite>
+<script>
+  document.querySelector<HTMLButtonElement>('.laden')?.addEventListener('click', (e) => {
+    const knopf = e.currentTarget as HTMLButtonElement;
+    const rahmen = document.createElement('iframe');
+    rahmen.src = knopf.dataset.video!;
+    rahmen.title = 'Gameplay von Bubble Odysea';
+    rahmen.allow = 'autoplay; fullscreen; picture-in-picture';
+    rahmen.allowFullscreen = true;
+    rahmen.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    knopf.replaceWith(rahmen);
+    rahmen.focus();
+  });
+</script>
+<style>
+  h1 { color: var(--meer); font-size: min(17.4vw, 218px); line-height: 0.86; margin: 8px 0 24px -0.03em; white-space: nowrap; }
+  .kopfbild .in { min-height: 440px; }
+  .wort { --flaeche: var(--meer); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 40px 32px; }
+  .gross { font: 400 34px/40px var(--titel); }
+  .zwei { display: grid; gap: 64px; }
+  .zwei h2 { margin-bottom: 16px; }
+  .zwei p + p, .punkte + p { margin-top: 12px; }
+  .punkte { display: grid; gap: 4px; }
+  .punkte li { padding-left: 24px; position: relative; }
+  .punkte li::before { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 8px; background: var(--meer); }
+  .video .in { aspect-ratio: 16 / 9; height: auto; }
+  .laden { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+  .laden .kasten { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 32px); }
+  .laden:hover .kasten { background: #fff; }
+  .laden:focus-visible { outline-offset: -8px; }
+  .bilder { display: grid; gap: 32px; }
+  .bilder img { border: var(--linie) solid var(--tinte); width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  figcaption { margin-top: 12px; font-size: 16px; line-height: 24px; }
+  .team p { max-width: 68ch; margin-top: 16px; }
+  @media (min-width: 900px) {
+    .kopfbild { grid-template-columns: 1.4fr 1fr; }
+    .wort { padding: 40px 40px 40px 88px; }
+    .zwei { grid-template-columns: 1fr 1fr; }
+    .bilder { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 899px) { .kopfbild .panel:first-child .in { min-height: 0; aspect-ratio: 16 / 10; } .wort.in { min-height: 0; } .gross { font-size: 28px; line-height: 34px; } }
+</style>

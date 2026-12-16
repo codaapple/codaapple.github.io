@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Seite from '../../layouts/Seite.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map((b) => ({ params: { id: b.id }, props: { b } }));
+}
+const { b } = Astro.props;
+const { Content } = await render(b);
+const en = b.data.sprache === 'en';
+const datum = b.data.datum.toLocaleDateString(en ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Seite titel={b.data.titel} beschreibung={b.data.kurz} sprache={b.data.sprache}>
+  <article class="rand">
+    <header>
+      <h1>{b.data.titel}</h1>
+      <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum}</time>{b.data.uebersetzung && <a href={`/blog/${b.data.uebersetzung}/`} lang={en ? 'de' : 'en'} hreflang={en ? 'de' : 'en'}>{en ? 'Auf Deutsch lesen' : 'Read in English'}</a>}</p>
+    </header>
+    {b.data.bild && <div class="panel bild"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" widths={[480, 1024]} sizes="(min-width: 900px) 420px, 100vw" loading="eager" /></div></div>}
+    <div class="text">
+      {b.data.hinweis && <p class="kasten hinweis">{b.data.hinweis}</p>}
+      <Content />
+      <p class="zurueck"><a href="/blog/">{en ? 'All posts' : 'Alle Beiträge'}</a></p>
+    </div>
+  </article>
+</Seite>
+<style>
+  article { display: grid; gap: 32px 64px; }
+  h1 { font-size: clamp(48px, 7.4vw, 96px); line-height: 0.92; margin-top: 8px; }
+  .zeit { display: flex; gap: 24px; margin-top: 12px; }
+  .bild .in { aspect-ratio: 1; height: auto; }
+  .text { max-width: 66ch; min-width: 0; }
+  .hinweis { font-size: 20px; }
+  .text :global(> * + *) { margin-top: 20px; }
+  .text :global(h3) { margin-top: 40px; }
+  .text :global(img) { border: var(--linie) solid var(--tinte); width: 100%; }
+  .text :global(audio) { width: 100%; }
+  .text .zurueck { margin-top: 48px; font-weight: 600; }
+  @media (min-width: 900px) {
+    article { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; }
+    header { grid-column: 1 / -1; }
+    .bild { order: 2; position: sticky; top: 24px; }
+  }
+</style>

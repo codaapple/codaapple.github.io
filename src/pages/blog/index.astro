@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Seite from '../../layouts/Seite.astro';
+const beitraege = (await getCollection('blog', (b) => b.data.sprache === 'de')).sort((a, b) => +b.data.datum - +a.data.datum);
+const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Seite titel="Blog" beschreibung="Blog von Zoe Wellershausen über Programmieren lernen, Game Jams und diese Webseite.">
+  <div class="rand">
+    <h1>Blog</h1>
+    <ul>
+      {beitraege.map((b) => (
+        <li>
+          {b.data.bild && <div class="panel"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" width={480} height={480} /></div></div>}
+          <div>
+            <h2><a href={`/blog/${b.id}/`}>{b.data.titel}</a></h2>
+            <p>{b.data.kurz}</p>
+            <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum(b.data.datum)}</time>{b.data.uebersetzung && <a href={`/blog/${b.data.uebersetzung}/`} lang="en" hreflang="en">Read in English</a>}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Seite>
+<style>
+  h1 { font-size: clamp(88px, 14vw, 176px); line-height: 0.86; margin: 8px 0 40px -0.03em; }
+  ul { display: grid; gap: 40px; }
+  li { display: grid; grid-template-columns: 112px 1fr; gap: 20px; align-items: center; }
+  .in { aspect-ratio: 1; height: auto; }
+  h2 { font-size: 32px; margin-bottom: 8px; }
+  h2 a { text-decoration-color: transparent; }
+  h2 a:hover { text-decoration-color: var(--himbeere); }
+  .zeit { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 16px; margin-top: 4px; }
+  @media (min-width: 900px) { li { grid-template-columns: 240px 1fr; gap: 40px; } .in { aspect-ratio: 4 / 3; } li :global(.fuellt) { object-position: 50% 25%; } h2 { font-size: 44px; } }
+</style>

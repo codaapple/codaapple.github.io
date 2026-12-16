@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Seite from '../layouts/Seite.astro';
+import OfflineDemo from '../components/OfflineDemo.svelte';
+import { profil, werdegang, werkzeuge } from '../data/profil';
+import ich from '../assets/zoe/serious.webp';
+import level from '../assets/bubble-odysea/level-1-ausschnitt.webp';
+import schild from '../assets/bubble-odysea/ortsschild.webp';
+
+const beitraege = (await getCollection('blog', (b) => b.data.sprache === 'de'))
+  .sort((a, b) => +b.data.datum - +a.data.datum)
+  .slice(0, 3);
+const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Seite start beschreibung="Zoe Wellershausen studiert Informatik in München und baut Apps und Spiele, zum Beispiel die Alltags-App köpfchen und das Game-Jam-Spiel Bubble Odysea.">
+  <div class="rand">
+    <h1>Zoe Wellershausen</h1>
+    <div class="reihe titelbild">
+      <div class="panel bild"><div class="in">
+        <Image src={ich} alt="Comiczeichnung: Zoe sitzt am Schreibtisch und programmiert am Laptop" class="fuellt" widths={[480, 800, 1024]} sizes="(min-width: 900px) 700px, 100vw" loading="eager" fetchpriority="high" />
+        <div class="blase">
+          <button type="button" id="witz" aria-expanded="false" aria-controls="pointe">Was ist der Lieblings&shy;datentyp eines Gespensts?</button>
+          <p id="pointe" hidden>Der Boo-lean.</p>
+        </div>
+        {profil.zurzeit && <p class="kasten unten">{profil.zurzeitLink ? <a href={profil.zurzeitLink}>{profil.zurzeit}</a> : profil.zurzeit}</p>}
+      </div></div>
+      <div class="panel"><div class="in wort">
+        <p class="satz">Ich baue Apps und Spiele und studiere Informatik an der Universität der Bundeswehr München.</p>
+        <p>Programmieren habe ich erst im Studium gelernt, mit 23 und ausgerechnet mit Scala. Seitdem probiere ich viel aus. Gerade wächst köpfchen, eine Alltags-App, die ich selbst benutze.</p>
+        <div class="knoepfe">
+          <a class="knopf voll" href="#projekte">Projekte ansehen</a>
+          <a class="knopf" href={`mailto:${profil.mail}`}>Mail schreiben</a>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <section class="rand abschnitt" id="projekte">
+    <div class="vorspann">
+      <h2 class="himbeer">köpfchen</h2>
+      <div>
+        <p>Mein ganzer Alltag in einer App, die ich mir selbst ausgedacht habe: Kalender, Rezepte, Lernplan, Bücherregal und ein Bingo mit Katze. Sie hat drei Stile und 24 belebte Hintergründe, und sie funktioniert auch im Funkloch. Zum Ausprobieren: Netz ausschalten, etwas eintragen, Netz wieder einschalten.</p>
+        <p class="mehr"><a href="/koepfchen/">Die ganze Geschichte von köpfchen</a></p>
+      </div>
+    </div>
+    <OfflineDemo client:visible />
+    <p class="leise fuss">Vereinfachter Nachbau. Die Demo läuft nur in diesem Browserfenster und speichert nichts.</p>
+  </section>
+
+  <section class="rand abschnitt">
+    <div class="vorspann">
+      <h2 class="meer">Bubble Odysea</h2>
+      <div>
+        <p>Ein Handyspiel vom Global Game Jam 2025: Eine Luftblase will aus der Tiefsee nach oben, gesteuert wird durch Neigen. Wir waren zu sechst und hatten ein Wochenende. Von mir sind Hauptmenü, Abspann, Icon und der Export für Web und Handy.</p>
+        <p class="mehr"><a href="/bubble-odysea/">Mehr zum Spiel</a></p>
+      </div>
+    </div>
+    <div class="reihe spiel">
+      <div class="panel"><div class="in"><Image src={schild} alt="Die blaue Kumpelblase neben einem versunkenen gelben Ortsschild mit der Aufschrift Sturagard" class="fuellt" widths={[480, 800, 1198]} sizes="(min-width: 900px) 740px, 100vw" /></div></div>
+      <div class="panel links"><div class="in"><Image src={level} alt="Die Kumpelblase rollt über ein gesunkenes Schiffsdeck mit Steuerrad" class="fuellt" widths={[500]} sizes="(min-width: 900px) 500px, 100vw" /></div></div>
+    </div>
+    <p class="kasten jam">Thema des Jams: Bubbles</p>
+  </section>
+
+  <section class="rand abschnitt">
+    <div class="reihe arbeit">
+      <div class="panel"><div class="in wort">
+        <h2>Warum ist <span class="formel">a + b = b + a?</span></h2>
+        <p>Darum geht es in meiner Bachelorarbeit. Addiert wird mit dem Lineal, und die Antwort steckt in einer Figur aus sechs Punkten. Auf der Seite dazu kann man selbst zeichnen.</p>
+        <p><a class="knopf" href="/bachelorarbeit/">Zur Bachelorarbeit</a></p>
+      </div></div>
+      <div class="panel"><div class="in">
+        <svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Zeichnung: 2 + 1 in Blau und 1 + 2 in Pink enden beide im Punkt 3">
+          <path class="gitter" d="M60 0 V400 M180 0 V400 M300 0 V400 M420 0 V400 M540 0 V400 M0 60 H620 M0 180 H620" />
+          <path d="M0 300 H620 M180 400 V0" /><path d="M0 60 H620" stroke-dasharray="2 10" />
+          <g stroke="#2b57c9"><path stroke-dasharray="12 10" d="M150 30 L450 330 M300 340 V0" /><path stroke-width="8" d="M260 20 L570 330" /></g>
+          <g stroke="#ac3278"><path stroke-dasharray="12 10" d="M160 20 L315 330 M420 340 V0" /><path stroke-width="8" d="M400 20 L555 330" /></g>
+          <circle cx="540" cy="300" r="13" fill="#ffd84d" />
+          <g class="zahl"><text x="286" y="362">1</text><text x="406" y="362">2</text><text x="526" y="362">3</text></g>
+        </svg>
+      </div></div>
+    </div>
+  </section>
+
+  <div class="rand abschnitt zwei">
+    <section id="werdegang">
+      <h2>Werdegang</h2>
+      <ul class="stationen">
+        {werdegang.map((s) => (
+          <li>
+            <h3>{s.was}</h3>
+            <p class="leise">{s.link ? <a href={s.link}>{s.wo}</a> : s.wo}{s.zeitraum && `, ${s.zeitraum}`}</p>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section id="werkzeuge">
+      <h2>Womit ich arbeite</h2>
+      <dl>
+        {werkzeuge.map((w) => (<div><dt>{w.was}</dt><dd class="leise">{w.wofuer}</dd></div>))}
+      </dl>
+    </section>
+  </div>
+
+  <section class="rand abschnitt">
+    <div class="blogkopf"><h2>Aus dem Blog</h2><a href="/blog/">Alle Beiträge</a></div>
+    <ul class="beitraege">
+      {beitraege.map((b) => (
+        <li>
+          <a href={`/blog/${b.id}/`}>
+            {b.data.bild && <div class="panel"><div class="in"><Image src={b.data.bild} alt="" class="fuellt" width={560} height={560} /></div></div>}
+            <h3>{b.data.titel}</h3>
+          </a>
+          <p>{b.data.kurz}</p>
+          <p class="leise zeit"><time datetime={b.data.datum.toISOString().slice(0, 10)}>{datum(b.data.datum)}</time></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Seite>
+<script>
+  const knopf = document.getElementById('witz');
+  const pointe = document.getElementById('pointe');
+  knopf?.addEventListener('click', () => {
+    const offen = knopf.getAttribute('aria-expanded') === 'true';
+    knopf.setAttribute('aria-expanded', String(!offen));
+    if (pointe) pointe.hidden = offen;
+  });
+</script>
+<style>
+  h1 { font-size: min(13.8vw, 174px); line-height: 0.86; white-space: nowrap; margin: 8px 0 20px -0.03em; }
+  .titelbild .in { min-height: 480px; }
+  .titelbild .bild :global(.fuellt) { object-position: 50% 30%; }
+  .unten { position: absolute; left: -3px; bottom: -3px; }
+  .wort { --flaeche: var(--salbei); display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 40px 32px; }
+  .satz { font: 400 34px/38px var(--titel); text-wrap: balance; }
+  .blase { position: absolute; left: 24px; top: 24px; width: 232px; background: #fff; border: var(--linie) solid var(--tinte); border-radius: 24px; }
+  .blase::after { content: ''; position: absolute; right: 28px; bottom: -21px; width: 26px; height: 21px; background: var(--tinte); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .blase::before { content: ''; position: absolute; right: 31px; bottom: -13px; width: 18px; height: 15px; background: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%); z-index: 1; }
+  .blase button { display: block; width: 100%; padding: 12px 16px; border: 0; background: none; color: inherit; font: 400 21px/25px var(--titel); text-align: left; cursor: pointer; border-radius: 21px; }
+  .blase button:hover { color: var(--himbeere); }
+  .blase p { padding: 0 16px 12px; font: 900 24px/28px var(--titel); }
+
+  .vorspann { display: grid; gap: 16px 48px; margin-bottom: 32px; }
+  .mehr { margin-top: 8px; font-weight: 600; }
+  .himbeer { color: var(--himbeere); }
+  .meer { color: var(--meer); }
+  .fuss { font-size: 15px; line-height: 24px; text-align: center; margin-top: 12px; }
+  .spiel .in { min-height: 400px; }
+  .links :global(.fuellt) { object-position: 0 100%; }
+  .jam { position: relative; display: block; width: fit-content; margin: -30px auto 0; }
+
+  .kasten a { text-decoration-color: var(--tinte); }
+  .arbeit .in { min-height: 400px; }
+  .arbeit h2 { font-size: 56px; }
+  .formel { white-space: nowrap; }
+  .arbeit svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--tinte); stroke-width: 4; stroke-linecap: round; }
+  .arbeit .gitter { stroke: #dfe5cf; stroke-width: 3; }
+  .arbeit .zahl { font: 900 44px var(--titel); fill: var(--tinte); stroke: #fff; stroke-width: 8; paint-order: stroke; }
+
+  .zwei { display: grid; gap: 80px 64px; }
+  .stationen { display: grid; gap: 32px; margin-top: 32px; }
+  .stationen p + p { margin-top: 4px; }
+  dl { margin-top: 24px; }
+  dl div { padding-block: 12px; border-bottom: 2px solid var(--salbei); }
+  dt { font-weight: 600; }
+
+  .blogkopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-bottom: 32px; }
+  .beitraege { display: grid; gap: 40px 32px; }
+  .beitraege .in { aspect-ratio: 4 / 3; height: auto; }
+  .beitraege :global(.fuellt) { object-position: 50% 25%; }
+  .beitraege a { text-decoration: none; display: block; }
+  .beitraege h3 { margin: 16px 0 4px; }
+  .beitraege a:hover h3 { text-decoration: underline; text-decoration-color: var(--himbeere); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .zeit { font-size: 15px; margin-top: 4px; }
+
+  @media (min-width: 900px) {
+    .titelbild { grid-template-columns: 1.3fr 1fr; }
+    .wort { padding: 40px 32px 40px 88px; }
+    .vorspann { grid-template-columns: 5fr 7fr; align-items: start; }
+    .vorspann h2 { font-size: 88px; line-height: 0.9; }
+    .spiel { grid-template-columns: 1.5fr 1fr; }
+    .arbeit { grid-template-columns: 1fr 1.2fr; }
+    .arbeit .wort { padding: 40px 88px 40px 48px; }
+    .zwei { grid-template-columns: 1fr 1fr; }
+    .beitraege { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 899px) {
+    h1 { white-space: normal; font-size: 17.6vw; line-height: 0.84; }
+    .titelbild .bild .in { min-height: 0; aspect-ratio: 1; }
+    .spiel .in { min-height: 0; aspect-ratio: 16 / 10; }
+    .arbeit .in { min-height: 0; }
+    .arbeit .panel:last-child .in { aspect-ratio: 62 / 40; }
+    .arbeit h2 { font-size: 44px; }
+    .blase { left: 10px; top: 10px; width: 148px; }
+    .blase button { font-size: 18px; line-height: 21px; padding: 10px 12px; }
+    .satz { font-size: 30px; line-height: 34px; }
+    .wort { padding: 32px 20px; }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import { profil } from '../data/profil';
+import teilen from '../assets/teilen.png';
+
+interface Props { titel?: string; beschreibung: string; sprache?: 'de' | 'en'; start?: boolean; }
+const { titel, beschreibung, sprache = 'de', start = false } = Astro.props;
+const ganz = titel ? `${titel} | ${profil.name}` : profil.name;
+const adresse = new URL(Astro.url.pathname, Astro.site);
+const jahr = new Date().getFullYear();
+const hier = (p: string) => (Astro.url.pathname.startsWith(p) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang={sprache}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{ganz}</title>
+    <meta name="description" content={beschreibung} />
+    <link rel="canonical" href={adresse} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Blog" href="/feed.xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={ganz} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={adresse} />
+    <meta property="og:image" content={new URL(teilen.src, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+    <header class="rand kopf">
+      {start ? <span class="marke">zoewelli.de</span> : <a class="marke" href="/">{profil.name}</a>}
+      <nav aria-label="Hauptmenü">
+        <a href="/koepfchen/" aria-current={hier('/koepfchen')}>köpfchen</a>
+        <a href="/bubble-odysea/" aria-current={hier('/bubble-odysea')}>Bubble Odysea</a>
+        <a href="/bachelorarbeit/" aria-current={hier('/bachelorarbeit/')}>Bachelorarbeit</a>
+        <a href="/blog/" aria-current={hier('/blog')}>Blog</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+    </header>
+    <main id="inhalt"><slot /></main>
+    <footer class="rand abschnitt" id="kontakt">
+      <div class="panel"><div class="in kontakt">
+        <h2>Kontakt</h2>
+        <div>
+          <p class="mail"><a href={`mailto:${profil.mail}`}>{profil.mail}</a></p>
+          <ul class="wege">
+            <li><a href={profil.github}>GitHub</a></li>
+            {profil.linkedin && <li><a href={profil.linkedin}>LinkedIn</a></li>}
+            {profil.lebenslaufPdf && <li><a href={profil.lebenslaufPdf}>Lebenslauf (PDF)</a></li>}
+          </ul>
+        </div>
+      </div></div>
+      <p class="klein leise"><span>© {jahr} {profil.name}</span> <a href="/datenschutz/">Datenschutz</a> <a href="/feed.xml">RSS</a></p>
+    </footer>
+  </body>
+</html>
+<style>
+  .kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; padding-block: 20px; }
+  .marke { font: 900 24px/32px var(--titel); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  nav a { padding-block: 8px; font-size: 17px; text-decoration-color: transparent; }
+  nav a:hover, nav a[aria-current] { text-decoration-color: var(--himbeere); }
+  .kontakt { --flaeche: var(--gelb); background: var(--gelb); padding: 40px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 48px; }
+  .mail { font: 400 clamp(26px, 4vw, 40px)/1.2 var(--titel); }
+  .wege { display: flex; gap: 24px; margin-top: 8px; }
+  .kontakt a { text-decoration-color: var(--tinte); }
+  .kontakt a:hover { color: var(--tinte); text-decoration-thickness: 4px; }
+  .klein { font-size: 15px; display: flex; gap: 24px; padding-block: 24px 40px; }
+  .klein span { margin-right: auto; }
+  @media (max-width: 899px) { nav { gap: 0 20px; } .kontakt { padding: 32px 24px; } }
+</style>

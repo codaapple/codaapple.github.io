@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Seite from '../layouts/Seite.astro';
+import bild from '../assets/zoe/coding.webp';
+---
+<Seite titel="Seite nicht gefunden" beschreibung="Diese Seite gibt es nicht.">
+  <div class="rand">
+    <h1>Diese Seite gibt es nicht</h1>
+    <div class="panel"><div class="in"><Image src={bild} alt="Comiczeichnung: Zoe rauft sich vor dem Laptop die Haare" class="fuellt" loading="eager" /></div></div>
+    <p>Vielleicht ist die Adresse vertippt oder die Seite ist umgezogen.</p>
+    <p class="knoepfe"><a class="knopf voll" href="/">Zur Startseite</a><a class="knopf" href="/blog/">Zum Blog</a></p>
+  </div>
+</Seite>
+<style>
+  .rand { display: grid; gap: 24px; }
+  h1 { font-size: clamp(56px, 9vw, 112px); line-height: 0.9; margin-top: 8px; }
+  .in { aspect-ratio: 16 / 9; height: auto; max-height: 480px; width: 100%; }
+  .panel :global(.fuellt) { object-position: 50% 30%; }
+</style>

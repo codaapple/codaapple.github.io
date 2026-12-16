@@ -1,0 +1,163 @@
+---
+import Seite from '../layouts/Seite.astro';
+import LinealDemo from '../components/LinealDemo.svelte';
+
+const pdf = '/bachelorarbeit-zoe-wellershausen.pdf';
+
+// Figur zum Satz von Pappos, aus den sechs Punkten berechnet
+type P = [number, number];
+const schnitt = (a: P, b: P, c: P, d: P): P => {
+  const n = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0]);
+  const u = a[0] * b[1] - a[1] * b[0], v = c[0] * d[1] - c[1] * d[0];
+  return [(u * (c[0] - d[0]) - (a[0] - b[0]) * v) / n, (u * (c[1] - d[1]) - (a[1] - b[1]) * v) / n];
+};
+const o = (x: number): P => [x, 52 - (x - 20) * 0.14];
+const u = (x: number): P => [x, 150 + (x - 20) * 0.12];
+const A = [o(34), o(120), o(232)], B = [u(24), u(142), u(244)];
+const paare = [[0, 1], [1, 2], [0, 2]];
+const X = paare.map(([i, j]) => schnitt(A[i], B[j], A[j], B[i]));
+const zug = (...p: P[]) => p.map((q) => q.map((w) => w.toFixed(1)).join(',')).join(' ');
+const stück = (p: P, q: P, s: number): P => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
+---
+<Seite titel="Bachelorarbeit" beschreibung="Warum ist a + b = b + a? Die Bachelorarbeit von Zoe Wellershausen beantwortet das mit einem Lineal und projektiver Geometrie. Mit Demo zum Ausprobieren.">
+  <article class="rand">
+    <header>
+      <h1 aria-label="Bachelorarbeit: a + b = b + a"><span class="a">a</span> + <span class="b">b</span> = <span class="b">b</span> + <span class="a">a</span></h1>
+      <div class="lead">
+        <div>
+          <p class="gross">Warum darf man beim Addieren eigentlich tauschen?</p>
+          <p>Die Frage klingt nach Grundschule und hat mich durch meine ganze Bachelorarbeit begleitet. Addiert wird dort mit dem Lineal: Man zeichnet ein paar Geraden, und wo die letzte ankommt, steht die Summe. Für a&nbsp;+&nbsp;b und b&nbsp;+&nbsp;a entstehen dabei verschiedene Zeichnungen. Trotzdem enden sie im selben Punkt, und dafür gibt es einen Grund.</p>
+        </div>
+        <div>
+          <dl>
+            <div><dt>Titel</dt><dd>Die Addition aus der Perspektive der projektiven Geometrie</dd></div>
+            <div><dt>Institut</dt><dd>Theoretische Informatik, Mathematik und Operations Research, Universität der Bundeswehr München</dd></div>
+            <div><dt>Stand</dt><dd>abgegeben im Dezember 2026</dd></div>
+          </dl>
+          <p class="knoepfe"><a class="knopf voll" href={pdf}>Arbeit lesen (PDF, 86 Seiten)</a></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="abschnitt">
+      <div class="kopfzeile">
+        <h2>Addieren mit dem Lineal</h2>
+        <ol class="schritte">
+          <li>Verbinde die erste Zahl mit dem Punkt über der Null.</li>
+          <li>Geh von der zweiten Zahl senkrecht hoch zur gepunkteten Linie.</li>
+          <li>Zieh von dort die Parallele zur ersten Linie. Sie trifft die Summe.</li>
+        </ol>
+      </div>
+      <LinealDemo client:visible />
+      <p class="leise fuss">Blau ist a&nbsp;+&nbsp;b, pink ist b&nbsp;+&nbsp;a. Gestrichelt sind die Schritte 1 und 2, fett ist Schritt 3.</p>
+    </section>
+
+    <section class="abschnitt">
+      <h2>Der Weg zur Antwort</h2>
+      <ol class="strip">
+        <li class="panel"><div class="in eins">
+          <p class="kasten">Der Horizont</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <path d="M0 62 H260" /><path d="M130 62 L40 190 M130 62 L220 190" stroke-width="6" />
+            <path d="M30 178 H230 M54 148 H206 M75 122 H185 M92 101 H168 M104 86 H156 M113 75 H147" />
+            <circle cx="130" cy="62" r="8" fill="#ffd84d" />
+          </svg>
+          <p>Ein Lineal kann keine Parallelen ziehen. Auf einem Bild mit Horizont treffen sie sich aber in einem Punkt, so wie Schienen. Dann genügt es, Punkte zu verbinden.</p>
+        </div></li>
+        <li class="panel"><div class="in zwei">
+          <p class="kasten">Sechs Punkte</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <polyline points={zug(o(8), o(252))} /><polyline points={zug(u(4), u(258))} />
+            {paare.map(([i, j], n) => [[A[i], B[j]], [A[j], B[i]]].map(([p, q]) => <polyline points={zug(p, q)} stroke={['#2b57c9', '#ac3278', '#5b4743'][n]} stroke-width="2.5" />))}
+            <polyline points={zug(stück(X[0], X[1], -0.35), stück(X[0], X[1], 1.35))} stroke-width="6" />
+            {[...A, ...B].map((p) => <circle cx={p[0]} cy={p[1]} r="5" fill="#21100f" />)}
+            {X.map((p) => <circle cx={p[0]} cy={p[1]} r="7" fill="#ffd84d" />)}
+          </svg>
+          <p>Beide Zeichnungen übereinander ergeben eine Figur aus dem Satz von Pappos: Verbindet man sechs Punkte über Kreuz, liegen die drei Schnittpunkte auf einer Geraden.</p>
+        </div></li>
+        <li class="panel"><div class="in drei">
+          <p class="kasten">Der Knick</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <path d="M130 8 V186 M4 120 H256" />
+            <path d="M8 176 L130 140 L196 8 M8 134 L130 98 L175 8 M8 92 L130 56 L154 8" stroke="#ac3278" stroke-width="5" />
+            <path d="M20 8 L240 184" stroke="#2b57c9" stroke-width="5" />
+          </svg>
+          <p>In der Moulton-Ebene haben manche Geraden einen Knick. Der Satz gilt dort nicht mehr, und prompt kommt bei 2&nbsp;+&nbsp;(−2) etwas anderes heraus als bei (−2)&nbsp;+&nbsp;2.</p>
+        </div></li>
+        <li class="panel"><div class="in vier">
+          <p class="kasten">Sieben Punkte</p>
+          <svg viewBox="0 0 260 190" aria-hidden="true">
+            <path d="M130 14 L226 180 L34 180 Z M130 14 V180 M34 180 L178 97 M226 180 L82 97" /><circle cx="130" cy="124.7" r="55.3" fill="none" />
+            {[[130, 14], [226, 180], [34, 180], [130, 180], [178, 97], [82, 97], [130, 124.7]].map(([x, y]) => <circle cx={x} cy={y} r="9" fill="#ffd84d" />)}
+          </svg>
+          <p>Die kleinste dieser Ebenen hat sieben Punkte, und 1&nbsp;+&nbsp;1 ergibt darin 0. Die Figur von Pappos passt erst in die nächstgrößere mit 13 Punkten.</p>
+        </div></li>
+      </ol>
+    </section>
+
+    <div class="abschnitt spalten">
+      <section>
+        <h2>Was herauskam</h2>
+        <dl class="lang">
+          <div><dt>Ein Lineal reicht</dt><dd>In jeder projektiven Ebene lässt sich die Addition allein mit Verbinden und Schneiden ausführen. Kein Schritt bleibt je stecken.</dd></div>
+          <div><dt>Tauschen hängt an einem Satz</dt><dd>a&nbsp;+&nbsp;b&nbsp;=&nbsp;b&nbsp;+&nbsp;a gilt immer genau dann, wenn ein Spezialfall des Satzes von Pappos gilt. Beide Richtungen sind ohne Koordinaten bewiesen, nur mit Punkten und Geraden.</dd></div>
+          <div><dt>Es geht auch schief</dt><dd>Für die geknickte Ebene ist von Hand nachgerechnet, wo die beiden Zeichnungen auseinanderlaufen.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Wie ich gearbeitet habe</h2>
+        <dl class="lang">
+          <div><dt>Zwei Arten von Beweisen</dt><dd>Mal nur mit Punkten und Geraden, mal mit Koordinaten. Die Arbeit hält beide streng auseinander, damit klar bleibt, welche Annahme wo gebraucht wird.</dd></div>
+          <div><dt>Jeder Sonderfall zählt</dt><dd>Was passiert, wenn a null ist, wenn beide Zahlen gleich sind oder zwei Linien zusammenfallen? Das steht alles drin.</dd></div>
+          <div><dt>Hilfsmittel offengelegt</dt><dd>Für Gliederung, erste Textentwürfe und Skripte zum Nachrechnen habe ich Claude genutzt. Was genau, steht im Anhang der Arbeit.</dd></div>
+        </dl>
+      </section>
+    </div>
+  </article>
+</Seite>
+<style>
+  h1 { font-size: min(20.4vw, 264px); line-height: 0.86; white-space: nowrap; margin: 16px 0 48px -0.02em; }
+  .a { color: var(--meer); }
+  .b { color: var(--himbeere); }
+  .lead { display: grid; gap: 32px 64px; }
+  .gross { font: 400 40px/46px var(--titel); text-wrap: balance; margin-bottom: 20px; }
+  dl { display: grid; gap: 12px; }
+  .lead dl div { display: grid; grid-template-columns: 88px 1fr; }
+  .lead dt { font-weight: 600; }
+  .lead .knoepfe { margin-top: 24px; }
+  .kopfzeile { display: grid; gap: 16px 64px; margin-bottom: 32px; align-items: start; }
+  .schritte { counter-reset: s; display: grid; gap: 8px; }
+  .schritte li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; }
+  .schritte li::before { content: counter(s); font: 900 28px/28px var(--titel); }
+  .fuss { font-size: 15px; line-height: 24px; margin-top: 12px; text-align: center; }
+
+  .strip { display: grid; gap: var(--steg); margin-top: 32px; }
+  .strip .in { display: flex; flex-direction: column; gap: 20px; padding: 0 24px 28px; font-size: 17px; line-height: 25px; }
+  .strip .kasten { align-self: flex-start; margin: -3px 0 0 -27px; }
+  .strip svg { width: 100%; max-width: 260px; margin: 0 auto; stroke: var(--tinte); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  .eins { --flaeche: var(--salbei); }
+  .drei { --flaeche: #fdeef5; }
+  .vier { --flaeche: #dfe6fa; }
+
+  .spalten { display: grid; gap: 64px; }
+  .spalten h2 { margin-bottom: 24px; }
+  .lang { gap: 20px; }
+  .lang dt { font: 400 26px/32px var(--titel); }
+  .lang dd { max-width: 60ch; }
+
+  @media (min-width: 900px) {
+    .lead { grid-template-columns: 7fr 6fr; }
+    .kopfzeile { grid-template-columns: 1fr 1fr; }
+    .spalten { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 620px) and (max-width: 1099px) { .strip { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) {
+    .strip { grid-template-columns: repeat(4, 1fr); --schraeg: 32px; }
+    .strip .panel:not(:last-child) { --r: var(--schraeg); }
+    .strip .panel:not(:first-child) { --l: var(--schraeg); margin-left: calc(-1 * var(--schraeg)); }
+    .strip .panel:not(:last-child) .in { padding-right: 44px; }
+    .strip .panel:not(:first-child) .in { padding-left: 44px; }
+    .strip .panel:not(:first-child) .kasten { margin-left: -14px; }
+  }
+  @media (max-width: 899px) { h1 { margin-bottom: 32px; } .gross { font-size: 32px; line-height: 38px; } }
+</style>
