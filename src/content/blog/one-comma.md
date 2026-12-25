@@ -15,9 +15,25 @@ At the top of the app there's a banner with the latest news. The news lives in a
 
 To a human that's a typo. To the computer it was a reason to stop working. The new version didn't go online. So the announcement of everything new had prevented anything new from happening.
 
-### Twice isn't better
+### The other comma
 
-When I tried to connect köpfchen to my Google Calendar, I got an error message. The reason was a secret key that I had stored on the server. Twice, back to back, in the same field. Sadly, that didn't make it twice as secure.
+I can log workouts in köpfchen, too, such as swimming 1.2 kilometers. In German that's written 1,2 with a comma. The app was reading along after every keystroke. A 1, fine. A comma after it, unnecessary, gone. A 2, fine.
+
+That's how 1.2 kilometers became a solid 12. I've rarely been this fit.
+
+### The tomato, a soft drink
+
+The shopping list sorts itself by aisle. To do that, it looks for familiar words in every item. One of them is “Mate”, the iced tea that keeps German programmers awake. The German word for tomato is “Tomate”. So tomatoes were filed under drinks.
+
+The butter for the cinnamon rolls ended up with the canned goods, because some of it was meant for the icing. Icing is “Glasur”, and that contains “Glas”, a jar. And the lemon, of which the recipe wanted “juice and zest”, was of course sitting with the juice.
+
+So now you know where the [107 tests](/blog/shopping-without-a-signal/) come from.
+
+### Zero seconds of rest
+
+During strength training, a rest timer starts after every set. The default is 90 seconds. In the first version there was no rest.
+
+köpfchen had looked up which duration I'd chosen and found nothing. It then turned “nothing” into the number zero. There are personal trainers who work exactly like that.
 
 ### The optimistic grade calculator
 
@@ -30,13 +46,5 @@ I'll just leave that here.
 ### The file that wouldn't leave
 
 To make the bars on the phone match the color of the app, köpfchen generates a small file for each color world. There used to be a fixed file in the same place, and the fixed one always wins. So it had to be deleted. The instructions said so in October. In November it was back. In December the instructions said so again, this time in bold.
-
-### The other K
-
-The app icon was supposed to be one particular K that looks painted with a brush. What went in first was a different, very neat K. My comment, word for word and translated from German: “That's a different K 🥺”.
-
-### And the very first cat
-
-The cat below my bingo board has a longer backstory. For now, just this: when I saw the first version, I politely remarked that you couldn't quite tell it was supposed to be a cat.
 
 All of this has been fixed. The next comma is surely waiting somewhere.
